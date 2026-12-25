@@ -1,0 +1,474 @@
+"""Experiment Store — the fact source of record for experiments (S0.1).
+
+An independent SQLite database under the runtime home
+(``data/user/experiments/experiments.db``), separate from chat_history.db so
+the experiment domain owns its schema and transactions without touching the
+session store. WAL mode; INSERT-only version semantics (R4); server-side
+authority (R9). The optional owner_id column follows the existing single-user
+runtime home boundary and is reserved for future multi-user scoping.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import threading
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from deeptutor.experiments.models import (
+    ExperimentResultEnvelope,
+    ExperimentSpec,
+    PredictionTiming,
+    RunStatus,
+)
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS experiments (
+    id TEXT PRIMARY KEY,
+    owner_id TEXT NOT NULL DEFAULT 'local',
+    title TEXT NOT NULL,
+    experiment_type TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS experiment_versions (
+    id TEXT PRIMARY KEY,
+    experiment_id TEXT NOT NULL REFERENCES experiments(id),
+    version_number INTEGER NOT NULL,
+    parent_version_id TEXT,
+    spec_json TEXT NOT NULL,
+    spec_digest TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    UNIQUE (experiment_id, version_number)
+);
+
+CREATE TABLE IF NOT EXISTS experiment_runs (
+    id TEXT PRIMARY KEY,
+    experiment_version_id TEXT NOT NULL REFERENCES experiment_versions(id),
+    status TEXT NOT NULL,
+    seed INTEGER NOT NULL,
+    engine_name TEXT NOT NULL,
+    engine_version TEXT NOT NULL,
+    execution_backend TEXT NOT NULL DEFAULT 'trusted_engine_inprocess',
+    idempotency_key TEXT,
+    error TEXT NOT NULL DEFAULT '',
+    started_at TEXT,
+    completed_at TEXT,
+    UNIQUE (experiment_version_id, idempotency_key)
+);
+
+CREATE TABLE IF NOT EXISTS experiment_results (
+    id TEXT PRIMARY KEY,
+    run_id TEXT NOT NULL REFERENCES experiment_runs(id),
+    result_json TEXT NOT NULL,
+    result_digest TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    UNIQUE (run_id)
+);
+
+CREATE TABLE IF NOT EXISTS predictions (
+    prediction_id TEXT PRIMARY KEY,
+    experiment_id TEXT NOT NULL REFERENCES experiments(id),
+    version_id TEXT NOT NULL REFERENCES experiment_versions(id),
+    strategy_id TEXT NOT NULL,
+    predicted_probability REAL,
+    confidence REAL,
+    reasoning TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    prediction_timing TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_versions_by_experiment
+    ON experiment_versions(experiment_id, version_number);
+CREATE INDEX IF NOT EXISTS idx_runs_by_version
+    ON experiment_runs(experiment_version_id, started_at);
+CREATE INDEX IF NOT EXISTS idx_predictions_by_version
+    ON predictions(version_id);
+"""
+
+
+def _utcnow() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _digest_result(envelope: ExperimentResultEnvelope) -> str:
+    """Digest over the scientific summary only — timestamps/run ids excluded."""
+    import hashlib
+
+    payload = {
+        "parameters": envelope.parameters.model_dump(mode="json"),
+        "engine": envelope.engine_name,
+        "engine_version": envelope.engine_version,
+        "strategies": [
+            {
+                "strategy_id": s.strategy_id,
+                "analytical": s.analytical_probability,
+                "simulated": s.simulated_probability,
+                "success_count": s.success_count,
+                "seed": s.seed,
+                "digest": s.result_digest,
+            }
+            for s in envelope.strategies
+        ],
+    }
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, ensure_ascii=False,
+                   separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
+class ExperimentStore:
+    """Thread-safe SQLite-backed experiment fact store."""
+
+    def __init__(self, db_path: str | Path | None = None) -> None:
+        if db_path is None:
+            from deeptutor.services.path_service import get_path_service
+
+            db_path = (
+                Path(get_path_service().get_user_root()) / "experiments" / "experiments.db"
+            )
+        path = Path(db_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()
+        self._conn = sqlite3.connect(str(path), check_same_thread=False)
+        self._conn.row_factory = sqlite3.Row
+        self._conn.execute("PRAGMA journal_mode=WAL")
+        self._conn.execute("PRAGMA foreign_keys=ON")
+        self._conn.executescript(_SCHEMA)
+        self._conn.commit()
+
+    def close(self) -> None:
+        self._conn.close()
+
+    # -- experiments --------------------------------------------------------
+
+    def create_experiment(self, title: str, experiment_type: str,
+                          owner_id: str = "local") -> dict[str, Any]:
+        row = {
+            "id": f"exp_{uuid.uuid4().hex[:12]}",
+            "owner_id": owner_id,
+            "title": title,
+            "experiment_type": experiment_type,
+            "created_at": _utcnow(),
+        }
+        with self._lock:
+            self._conn.execute(
+                "INSERT INTO experiments (id, owner_id, title, experiment_type, created_at) "
+                "VALUES (:id, :owner_id, :title, :experiment_type, :created_at)",
+                row,
+            )
+            self._conn.commit()
+        return row
+
+    def get_experiment(self, experiment_id: str) -> dict[str, Any] | None:
+        cur = self._conn.execute(
+            "SELECT * FROM experiments WHERE id = ?", (experiment_id,)
+        )
+        row = cur.fetchone()
+        return dict(row) if row else None
+
+    def list_experiments(self, owner_id: str | None = None) -> list[dict[str, Any]]:
+        if owner_id:
+            cur = self._conn.execute(
+                "SELECT * FROM experiments WHERE owner_id = ? ORDER BY created_at DESC",
+                (owner_id,),
+            )
+        else:
+            cur = self._conn.execute(
+                "SELECT * FROM experiments ORDER BY created_at DESC"
+            )
+        return [dict(r) for r in cur.fetchall()]
+
+    # -- versions (immutable, INSERT-only) ----------------------------------
+
+    def create_version(
+        self,
+        experiment_id: str,
+        spec: ExperimentSpec,
+        parent_version_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Freeze a new immutable version. Reused specs (same digest as the
+        latest version) return that version instead of duplicating it."""
+        digest = spec.spec_digest()
+        with self._lock:
+            latest = self._conn.execute(
+                "SELECT id, spec_digest FROM experiment_versions "
+                "WHERE experiment_id = ? ORDER BY version_number DESC LIMIT 1",
+                (experiment_id,),
+            ).fetchone()
+            if latest and latest["spec_digest"] == digest:
+                return dict(latest) | {"reused": True}
+            next_number = 1
+            if latest:
+                row = self._conn.execute(
+                    "SELECT version_number FROM experiment_versions WHERE id = ?",
+                    (latest["id"],),
+                ).fetchone()
+                next_number = int(row["version_number"]) + 1
+            row = {
+                "id": f"ver_{uuid.uuid4().hex[:12]}",
+                "experiment_id": experiment_id,
+                "version_number": next_number,
+                "parent_version_id": parent_version_id,
+                "spec_json": spec.model_dump_json(),
+                "spec_digest": digest,
+                "created_at": _utcnow(),
+            }
+            self._conn.execute(
+                "INSERT INTO experiment_versions "
+                "(id, experiment_id, version_number, parent_version_id, spec_json, "
+                " spec_digest, created_at) VALUES "
+                "(:id, :experiment_id, :version_number, :parent_version_id, :spec_json, "
+                " :spec_digest, :created_at)",
+                row,
+            )
+            self._conn.commit()
+        row["reused"] = False
+        return row
+
+    def get_version(self, version_id: str) -> dict[str, Any] | None:
+        cur = self._conn.execute(
+            "SELECT * FROM experiment_versions WHERE id = ?", (version_id,)
+        )
+        row = cur.fetchone()
+        return dict(row) if row else None
+
+    def list_versions(self, experiment_id: str) -> list[dict[str, Any]]:
+        cur = self._conn.execute(
+            "SELECT id, experiment_id, version_number, parent_version_id, spec_digest, "
+            "created_at FROM experiment_versions WHERE experiment_id = ? "
+            "ORDER BY version_number",
+            (experiment_id,),
+        )
+        return [dict(r) for r in cur.fetchall()]
+
+    def load_version_spec(self, version_id: str) -> ExperimentSpec | None:
+        row = self.get_version(version_id)
+        if not row:
+            return None
+        return ExperimentSpec.model_validate_json(row["spec_json"])
+
+    # -- runs ----------------------------------------------------------------
+
+    def create_run(
+        self,
+        version_id: str,
+        seed: int,
+        engine_name: str,
+        engine_version: str,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        """Create a CREATED run. If a non-terminal run with the same
+        idempotency key exists, return it instead of duplicating (G34)."""
+        if idempotency_key:
+            existing = self._conn.execute(
+                "SELECT * FROM experiment_runs WHERE experiment_version_id = ? "
+                "AND idempotency_key = ?",
+                (version_id, idempotency_key),
+            ).fetchone()
+            if existing:
+                # Same key → same run, whatever its state: a duplicate submit
+                # never creates a second execution (G34).
+                return dict(existing) | {"reused": True}
+        row = {
+            "id": f"run_{uuid.uuid4().hex[:12]}",
+            "experiment_version_id": version_id,
+            "status": RunStatus.CREATED.value,
+            "seed": seed,
+            "engine_name": engine_name,
+            "engine_version": engine_version,
+            "idempotency_key": idempotency_key,
+        }
+        with self._lock:
+            self._conn.execute(
+                "INSERT INTO experiment_runs (id, experiment_version_id, status, seed, "
+                "engine_name, engine_version, idempotency_key) VALUES "
+                "(:id, :experiment_version_id, :status, :seed, :engine_name, "
+                ":engine_version, :idempotency_key)",
+                row,
+            )
+            self._conn.commit()
+        row["reused"] = False
+        return row
+
+    def mark_running(self, run_id: str) -> None:
+        with self._lock:
+            self._conn.execute(
+                "UPDATE experiment_runs SET status = ?, started_at = ? WHERE id = ?",
+                (RunStatus.RUNNING.value, _utcnow(), run_id),
+            )
+            self._conn.commit()
+
+    def complete_run(self, run_id: str, envelope: ExperimentResultEnvelope) -> str:
+        """Atomically: result insert + run SUCCEEDED (one transaction)."""
+        result_json = envelope.model_dump_json()
+        digest = _digest_result(envelope)
+        now = _utcnow()
+        with self._lock:
+            try:
+                self._conn.execute(
+                    "INSERT INTO experiment_results (id, run_id, result_json, "
+                    "result_digest, created_at) VALUES (?, ?, ?, ?, ?)",
+                    (f"res_{uuid.uuid4().hex[:12]}", run_id, result_json, digest, now),
+                )
+                self._conn.execute(
+                    "UPDATE experiment_runs SET status = ?, completed_at = ? WHERE id = ?",
+                    (RunStatus.SUCCEEDED.value, now, run_id),
+                )
+                self._conn.commit()
+            except Exception:
+                self._conn.rollback()
+                raise
+        return digest
+
+    def fail_run(self, run_id: str, error: str,
+                 status: RunStatus = RunStatus.FAILED) -> None:
+        with self._lock:
+            self._conn.execute(
+                "UPDATE experiment_runs SET status = ?, error = ?, completed_at = ? "
+                "WHERE id = ?",
+                (status.value, error[:2000], _utcnow(), run_id),
+            )
+            self._conn.commit()
+
+    def get_run(self, run_id: str) -> dict[str, Any] | None:
+        cur = self._conn.execute(
+            "SELECT * FROM experiment_runs WHERE id = ?", (run_id,)
+        )
+        row = cur.fetchone()
+        return dict(row) if row else None
+
+    def list_runs(self, version_id: str) -> list[dict[str, Any]]:
+        cur = self._conn.execute(
+            "SELECT * FROM experiment_runs WHERE experiment_version_id = ? "
+            "ORDER BY started_at DESC",
+            (version_id,),
+        )
+        return [dict(r) for r in cur.fetchall()]
+
+    def get_result(self, run_id: str) -> dict[str, Any] | None:
+        cur = self._conn.execute(
+            "SELECT * FROM experiment_results WHERE run_id = ?", (run_id,)
+        )
+        row = cur.fetchone()
+        return dict(row) if row else None
+
+    def recover_stale_running(self) -> int:
+        """On startup, no leftover RUNNING/CREATED run may be treated as
+        succeeded. Mark them INTERRUPTED-like FAILED (server restart rule)."""
+        with self._lock:
+            cur = self._conn.execute(
+                "UPDATE experiment_runs SET status = ?, "
+                "error = 'interrupted by service restart', completed_at = ? "
+                "WHERE status IN ('CREATED','RUNNING')",
+                (RunStatus.FAILED.value, _utcnow()),
+            )
+            self._conn.commit()
+        return cur.rowcount
+
+    # -- predictions (PRE_RESULT by default; no overwrite) -------------------
+
+    def add_prediction(
+        self,
+        experiment_id: str,
+        version_id: str,
+        strategy_id: str,
+        predicted_probability: float,
+        confidence: float,
+        reasoning: str,
+        has_result: bool,
+    ) -> tuple[dict[str, Any] | None, str | None]:
+        """Insert a prediction. Refuses a second PRE_RESULT prediction for the
+        same (version, strategy) — predictions are never overwritten (G40).
+        When the run result already exists, timing is POST_RESULT; a caller
+        that wants an explicit skip uses ``record_skip``."""
+        timing = PredictionTiming.POST_RESULT.value if has_result \
+            else PredictionTiming.PRE_RESULT.value
+        if not has_result:
+            existing = self._conn.execute(
+                "SELECT prediction_id FROM predictions WHERE version_id = ? "
+                "AND strategy_id = ?",
+                (version_id, strategy_id),
+            ).fetchone()
+            if existing:
+                return None, "prediction_exists"
+        row = {
+            "prediction_id": f"pred_{uuid.uuid4().hex[:12]}",
+            "experiment_id": experiment_id,
+            "version_id": version_id,
+            "strategy_id": strategy_id,
+            "predicted_probability": predicted_probability,
+            "confidence": confidence,
+            "reasoning": reasoning,
+            "created_at": _utcnow(),
+            "prediction_timing": timing,
+        }
+        with self._lock:
+            self._conn.execute(
+                "INSERT INTO predictions (prediction_id, experiment_id, version_id, "
+                "strategy_id, predicted_probability, confidence, reasoning, created_at, "
+                "prediction_timing) VALUES (:prediction_id, :experiment_id, :version_id, "
+                ":strategy_id, :predicted_probability, :confidence, :reasoning, "
+                ":created_at, :prediction_timing)",
+                row,
+            )
+            self._conn.commit()
+        return row, None
+
+    def record_skip(self, experiment_id: str, version_id: str, strategy_id: str,
+                    has_result: bool) -> dict[str, Any]:
+        timing = PredictionTiming.POST_RESULT.value if has_result \
+            else PredictionTiming.SKIPPED.value
+        row = {
+            "prediction_id": f"pred_{uuid.uuid4().hex[:12]}",
+            "experiment_id": experiment_id,
+            "version_id": version_id,
+            "strategy_id": strategy_id,
+            "predicted_probability": None,
+            "confidence": None,
+            "reasoning": "",
+            "created_at": _utcnow(),
+            "prediction_timing": timing,
+        }
+        with self._lock:
+            self._conn.execute(
+                "INSERT INTO predictions (prediction_id, experiment_id, version_id, "
+                "strategy_id, predicted_probability, confidence, reasoning, created_at, "
+                "prediction_timing) VALUES (:prediction_id, :experiment_id, :version_id, "
+                ":strategy_id, :predicted_probability, :confidence, :reasoning, "
+                ":created_at, :prediction_timing)",
+                row,
+            )
+            self._conn.commit()
+        return row
+
+    def list_predictions(self, version_id: str) -> list[dict[str, Any]]:
+        cur = self._conn.execute(
+            "SELECT * FROM predictions WHERE version_id = ? ORDER BY created_at",
+            (version_id,),
+        )
+        return [dict(r) for r in cur.fetchall()]
+
+
+_store: ExperimentStore | None = None
+_store_lock = threading.Lock()
+
+
+def get_experiment_store() -> ExperimentStore:
+    global _store
+    if _store is None:
+        with _store_lock:
+            if _store is None:
+                _store = ExperimentStore()
+    return _store
+
+
+def reset_experiment_store() -> None:
+    global _store
+    with _store_lock:
+        if _store is not None:
+            _store.close()
+        _store = None

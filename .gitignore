@@ -302,3 +302,7 @@ dmypy.json
 *.mp3
 *.wav
 *.ogg
+
+# S0.1 cognitive lab dev environment (not part of upstream)
+.venv-s01/
+.s01-home/

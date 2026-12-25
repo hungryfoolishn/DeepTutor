@@ -1,0 +1,8 @@
+fixed: theory=0.6339676587 sim=0.633980 hits=63398 CI=[0.630989,0.636960] check=PASS digest=ff02dbafed0a57f5
+  conv: n=32 first={'x': 3125.0, 'y': 0.63904} last={'x': 100000.0, 'y': 0.63398}
+  prob_curve: n=100 first={'x': 1.0, 'y': 0.01} last={'x': 100.0, 'y': 0.6339676587267709}
+learning: theory=0.9978263052 sim=0.997890 hits=99789 CI=[0.997586,0.998156] check=PASS digest=0906b1b13d5e6a9f
+  conv: n=32 first={'x': 3125.0, 'y': 0.9984} last={'x': 100000.0, 'y': 0.99789}
+  prob_curve: n=100 first={'x': 1.0, 'y': 0.01} last={'x': 100.0, 'y': 0.9978263052012685}
+REPRODUCIBLE (same seed, same counts+digest): True
+python=3.12.4 numpy=2.5.5 wall_ms=225.1

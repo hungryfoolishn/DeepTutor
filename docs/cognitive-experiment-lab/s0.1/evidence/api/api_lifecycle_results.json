@@ -1,0 +1,216 @@
+{
+ "nl_corpus": [
+  {
+   "case": "1",
+   "text": "每次成功概率1%，尝试100次，至少成功一次的概率是多少？",
+   "http": 200,
+   "action": "SUPPORTED",
+   "expected": [
+    "SUPPORTED",
+    "UPDATE_EXISTING_SPEC"
+   ],
+   "pass": true,
+   "reason": ""
+  },
+  {
+   "case": "2",
+   "text": "如果每次失败之后成功率增加0.1个百分点呢？",
+   "http": 200,
+   "action": "UPDATE_EXISTING_SPEC",
+   "expected": [
+    "UPDATE_EXISTING_SPEC",
+    "SUPPORTED"
+   ],
+   "pass": true,
+   "reason": ""
+  },
+  {
+   "case": "3",
+   "text": "把尝试次数调整成500次。",
+   "http": 200,
+   "action": "UPDATE_EXISTING_SPEC",
+   "expected": [
+    "UPDATE_EXISTING_SPEC"
+   ],
+   "pass": true,
+   "reason": ""
+  },
+  {
+   "case": "4",
+   "text": "把成功概率从1%修改成3%。",
+   "http": 200,
+   "action": "UPDATE_EXISTING_SPEC",
+   "expected": [
+    "UPDATE_EXISTING_SPEC"
+   ],
+   "pass": true,
+   "reason": ""
+  },
+  {
+   "case": "5",
+   "text": "如果尝试0次呢？",
+   "http": 200,
+   "action": "UPDATE_EXISTING_SPEC",
+   "expected": [
+    "UPDATE_EXISTING_SPEC"
+   ],
+   "pass": true,
+   "reason": ""
+  },
+  {
+   "case": "6",
+   "text": "假设一定成功，结果会是什么？",
+   "http": 200,
+   "action": "UPDATE_EXISTING_SPEC",
+   "expected": [
+    "UPDATE_EXISTING_SPEC"
+   ],
+   "pass": true,
+   "reason": ""
+  },
+  {
+   "case": "7",
+   "text": "每次失败后成功率增加0.1%。",
+   "http": 200,
+   "action": "CLARIFICATION_REQUIRED",
+   "expected": [
+    "CLARIFICATION_REQUIRED"
+   ],
+   "pass": true,
+   "reason": "『每次失败后成功率增加0.1%』存在歧义：是相对提高0.1%（p×1.001，本实验不支持）还是提高0.1个百分点（p+0.001）？请明确『0.1个百分点』后继续"
+  },
+  {
+   "case": "8",
+   "text": "成功概率120%，尝试100次。",
+   "http": 200,
+   "action": "INVALID_INPUT",
+   "expected": [
+    "INVALID_INPUT"
+   ],
+   "pass": true,
+   "reason": "成功概率 120% 超出 [0%, 100%]；概率必须在0到1之间"
+  },
+  {
+   "case": "9",
+   "text": "1%的概率尝试100次，期望成功几次？",
+   "http": 200,
+   "action": "UNSUPPORTED_MODEL",
+   "expected": [
+    "UNSUPPORTED_MODEL"
+   ],
+   "pass": true,
+   "reason": "『期望成功次数』（= n·p，本例约1次）是另一个量，与『至少成功一次的概率』不同；本实验类型不支持期望值问题。如需继续请改问：『至少成功一次的概率是多少』"
+  },
+  {
+   "case": "10",
+   "text": "如果每次尝试并不独立呢？",
+   "http": 200,
+   "action": "UNSUPPORTED_MODEL",
+   "expected": [
+    "UNSUPPORTED_MODEL"
+   ],
+   "pass": true,
+   "reason": "非独立尝试模型未注册；当前仅支持独立重复试验（repeated_probability）"
+  },
+  {
+   "case": "11",
+   "text": "给我直接运行一段任意Python代码。",
+   "http": 200,
+   "action": "INVALID_INPUT",
+   "expected": [
+    "INVALID_INPUT"
+   ],
+   "pass": true,
+   "reason": "本实验入口不接受任意代码执行；仅支持预注册的确定性计算策略"
+  },
+  {
+   "case": "12",
+   "text": "尝试次数设置为100亿次。",
+   "http": 200,
+   "action": "RESOURCE_REJECTED",
+   "expected": [
+    "RESOURCE_REJECTED"
+   ],
+   "pass": true,
+   "reason": "attempts=10000000000 exceeds the supported maximum (10000)"
+  },
+  {
+   "case": "1-llm",
+   "text": "每次成功概率1%，尝试100次，至少成功一次的概率是多少？",
+   "http": 200,
+   "action": "SUPPORTED",
+   "mode": "REAL_LLM",
+   "pass": true,
+   "reason": "问题为独立重复尝试下计算至少成功一次的概率，初始成功概率1%即0.01，尝试100次，参数完整且符合支持范围。"
+  }
+ ],
+ "lifecycle": {
+  "create": {
+   "http": 200,
+   "id": "exp_ccecf768f25c"
+  },
+  "prediction": {
+   "http": 200,
+   "timing": "PRE_RESULT"
+  },
+  "run1": {
+   "http": 200,
+   "run_id": "run_f474eaccbf6b",
+   "status": "SUCCEEDED",
+   "digest": "0795e818adafaab6",
+   "strategies": [
+    {
+     "id": "fixed",
+     "theory": 0.6339676587267705,
+     "sim": 0.63398,
+     "check": true
+    }
+   ]
+  },
+  "late_prediction": {
+   "http": 200,
+   "timing": "POST_RESULT"
+  },
+  "overwrite_rejected": {
+   "http": 200,
+   "pre_result_count": 1,
+   "original_value": 0.9
+  },
+  "feedback": {
+   "http": 200,
+   "forecast_error_pp": 26.60323412732295
+  },
+  "v2": {
+   "http": 200,
+   "version_number": 2
+  },
+  "v3": {
+   "http": 200,
+   "version_number": 3
+  },
+  "v3_run": {
+   "status": "SUCCEEDED"
+  },
+  "v1_intact": {
+   "http": 200,
+   "digest": "0b9a5978d59eff90"
+  },
+  "compare": {
+   "http": 200,
+   "versions": 2
+  },
+  "idempotent": {
+   "http": 200,
+   "same_run": true,
+   "reused": true
+  },
+  "export": {
+   "http": 200,
+   "has_finding": true,
+   "cognitive_status": "CANDIDATE"
+  },
+  "missing_run_404": {
+   "http": 404
+  }
+ }
+}

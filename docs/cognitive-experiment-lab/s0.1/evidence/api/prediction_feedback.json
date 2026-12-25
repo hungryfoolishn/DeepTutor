@@ -1,0 +1,40 @@
+{
+ "fixed": {
+  "prediction": {
+   "prediction_id": "pred_3df63b3473d9",
+   "experiment_id": "exp_31d82533a679",
+   "version_id": "ver_33f6a0ff7b5d",
+   "strategy_id": "fixed",
+   "predicted_probability": 0.9,
+   "confidence": 0.8,
+   "reasoning": "尝试100次应该接近必然成功",
+   "created_at": "2026-12-25T09:04:12.044824+00:00",
+   "prediction_timing": "PRE_RESULT"
+  },
+  "analytical_probability": 0.6339676587267705,
+  "simulated_probability": 0.63398,
+  "forecast_error": 0.2660323412732295,
+  "absolute_error": 0.2660323412732295,
+  "error_in_percentage_points": 26.60323412732295,
+  "result_digest": "79ecb0f0aaa78406f31d7589a7d437c4696305601306a1747252faf9c7103509"
+ },
+ "learning": {
+  "prediction": {
+   "prediction_id": "pred_b235c9952edf",
+   "experiment_id": "exp_31d82533a679",
+   "version_id": "ver_33f6a0ff7b5d",
+   "strategy_id": "learning",
+   "predicted_probability": 0.95,
+   "confidence": 0.7,
+   "reasoning": "学习反馈会更高一些，但可能也达不到必然",
+   "created_at": "2026-12-25T09:04:12.478318+00:00",
+   "prediction_timing": "PRE_RESULT"
+  },
+  "analytical_probability": 0.9978263052012685,
+  "simulated_probability": 0.99789,
+  "forecast_error": -0.047826305201268515,
+  "absolute_error": 0.047826305201268515,
+  "error_in_percentage_points": -4.782630520126851,
+  "result_digest": "79ecb0f0aaa78406f31d7589a7d437c4696305601306a1747252faf9c7103509"
+ }
+}

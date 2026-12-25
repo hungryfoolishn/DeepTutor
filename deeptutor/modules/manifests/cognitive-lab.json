@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "cognitive-lab",
+  "distribution": "deeptutor",
+  "requires": [],
+  "optional": [],
+  "paths": [
+    "deeptutor/experiments",
+    "deeptutor/api/routers/experiments.py"
+  ],
+  "capabilities": {},
+  "loops": {},
+  "tools": {},
+  "routes": [
+    {
+      "reference": "deeptutor.api.routers.experiments:router",
+      "options": {
+        "prefix": "/api",
+        "tags": [
+          "experiments"
+        ]
+      },
+      "auth": "learning",
+      "order": 660
+    }
+  ],
+  "commands": [],
+  "navigation": [],
+  "services": [],
+  "requirements": [],
+  "executables": []
+}
