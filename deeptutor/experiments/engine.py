@@ -22,8 +22,8 @@ import math
 import sys
 
 from deeptutor.experiments.models import (
-    CurvePoint,
     ENGINE_NAME,
+    CurvePoint,
     ExperimentResultEnvelope,
     ExperimentSpec,
     ProbabilityParameters,
@@ -177,7 +177,9 @@ def _simulate_strategy(
     total = params.simulations
     rates = np.asarray(
         attempt_rates(
-            params.initial_probability, n, strategy.learning_increment,
+            params.initial_probability,
+            n,
+            strategy.learning_increment,
             strategy.probability_cap,
         ),
         dtype=np.float64,
@@ -261,8 +263,9 @@ def run_experiment(spec: ExperimentSpec) -> ExperimentResultEnvelope:
         import json
 
         digest = hashlib.sha256(
-            json.dumps(payload, sort_keys=True, ensure_ascii=False,
-                       separators=(",", ":")).encode("utf-8")
+            json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode(
+                "utf-8"
+            )
         ).hexdigest()
 
         results.append(

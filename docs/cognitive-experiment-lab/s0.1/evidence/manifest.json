@@ -1,0 +1,173 @@
+{
+ "generated_at": "2026-12-25T17:55:03",
+ "items": [
+  {
+   "evidence_id": "EV-000",
+   "category": "numerical",
+   "description": "analytical_golden.txt",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/numerical/analytical_golden.txt",
+   "sha256": "b2bd36bd3a397e795d3e1c775bdc3a5b91c9d10bc64749c74bcbae745653a786",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-001",
+   "category": "numerical",
+   "description": "montecarlo_run1.txt",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/numerical/montecarlo_run1.txt",
+   "sha256": "baec7e2eb9dccd6a064d0503c5710bc86992749bdbd09ffeb0191f7066c0e6bf",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-002",
+   "category": "numerical",
+   "description": "probability_reference.py",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/numerical/probability_reference.py",
+   "sha256": "d8c59bd59275976d10373e2f9fd2313ed01665834bc8909c8c8f8b2e861797a1",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-003",
+   "category": "numerical",
+   "description": "reference_output.txt",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/numerical/reference_output.txt",
+   "sha256": "3f6d3ddc6cd68bea991fdcc38b181aa65a1c7e24e5ad295da5a2b8f99d2618c6",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-004",
+   "category": "persistence",
+   "description": "restart_evidence.txt",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/persistence/restart_evidence.txt",
+   "sha256": "3113731b6cb946a6b545228d5f951732166bccf7f6cd56669572a33732ded552",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-005",
+   "category": "browser",
+   "description": "01_deeptutor_home.png",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/browser/01_deeptutor_home.png",
+   "sha256": "56735dfa8b23158aaf6e0c64c5b5c35cf431c2d817eb58b39d5108d5143e0f69",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-006",
+   "category": "browser",
+   "description": "02_experiment_lab_entry.png",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/browser/02_experiment_lab_entry.png",
+   "sha256": "ae53cae45091c7f23a27bdbff927320b6ff61dff5dbdc6fdfd17a049511fca08",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-007",
+   "category": "browser",
+   "description": "03_experiment_question.png",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/browser/03_experiment_question.png",
+   "sha256": "c7cc7bbbee4a71da7181e18bc9acba880a5470d420125ef84f0f5706edf8c6c4",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-008",
+   "category": "browser",
+   "description": "05_prediction_before_run.png",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/browser/05_prediction_before_run.png",
+   "sha256": "a01058a3a941d912a551b6bf94a200889dce0f8adaf14f90b61e09cc6a00ff46",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-009",
+   "category": "browser",
+   "description": "06_probability_result.png",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/browser/06_probability_result.png",
+   "sha256": "7d1e2cc33b9209fe0e5c38bf03f8d149515b34666f767b46112bf90cb453f4a4",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-010",
+   "category": "browser",
+   "description": "07_monte_carlo_convergence.png",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/browser/07_monte_carlo_convergence.png",
+   "sha256": "234bd82772add54ae88f93852f72259c9352a05f93ed0659bd3d11509ba0a593",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-011",
+   "category": "browser",
+   "description": "08_parameter_adjustment.png",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/browser/08_parameter_adjustment.png",
+   "sha256": "59728323650454805c503a3d2dc995b21c294df09a09f24f575028ebde3f3629",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-012",
+   "category": "browser",
+   "description": "09_strategy_comparison.png",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/browser/09_strategy_comparison.png",
+   "sha256": "bc74d0e40f99fdb8ba1578ccc9561f047cac1e67014960ab07176b9c727a8310",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-013",
+   "category": "browser",
+   "description": "10_version_history.png",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/browser/10_version_history.png",
+   "sha256": "e639ec1af28166b940c1833a18c49d6c16a3ebe8370e522c27589174521bb8a6",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-014",
+   "category": "browser",
+   "description": "e2e_experiment_lab.py",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/browser/e2e_experiment_lab.py",
+   "sha256": "f9a0829f04c9dac39a5ba9eb0698a59f072cebe31e17aa585a7d0c00acb70005",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-015",
+   "category": "browser",
+   "description": "e2e_report.json",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/browser/e2e_report.json",
+   "sha256": "67d65ae38d4b6d916ccf132cb8628a8f148c131eadd959a0aeb226b6ccdfb3e8",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-016",
+   "category": "api",
+   "description": "api_lifecycle_results.json",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/api/api_lifecycle_results.json",
+   "sha256": "020177f7ba92e75f58c9ad2ff168e96aee54721c7ab3d8a4af85a0bcbe63ea64",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-017",
+   "category": "api",
+   "description": "api_lifecycle_test.py",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/api/api_lifecycle_test.py",
+   "sha256": "c2bed2257b59aa6d96a3da6ad4cc9d0b900dc5bdafa1b816cc262439f5a8f3c3",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-018",
+   "category": "api",
+   "description": "prediction_feedback.json",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/api/prediction_feedback.json",
+   "sha256": "c86448671ca366151fcdd9bdd02628ee623a22c88a52d203b61f1df52ea4e200",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-019",
+   "category": "api",
+   "description": "strategy_comparison.json",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/api/strategy_comparison.json",
+   "sha256": "388f53ebb312c75976607673013aa223056dcfda996d41b4482fb6654460fa30",
+   "created_at": "2026-12-25T17:55:03"
+  },
+  {
+   "evidence_id": "EV-020",
+   "category": "reproducibility",
+   "description": "performance_observation.txt",
+   "relative_path": "docs/cognitive-experiment-lab/s0.1/evidence/reproducibility/performance_observation.txt",
+   "sha256": "a6cda54771847f3c330e627bd3effcb4972b22b61bae89e5dfb623b874fea918",
+   "created_at": "2026-12-25T17:55:03"
+  }
+ ]
+}

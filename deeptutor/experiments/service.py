@@ -14,15 +14,13 @@ from typing import Any
 
 from deeptutor.experiments import engine
 from deeptutor.experiments.models import (
-    EXPERIMENT_TYPES,
     ENGINE_NAME,
+    EXPERIMENT_TYPES,
     ExperimentErrorCode,
     ExperimentResultEnvelope,
     ExperimentSpec,
     PredictionCreate,
-    ProbabilityParameters,
     RunStatus,
-    StrategySpec,
 )
 from deeptutor.experiments.store import ExperimentStore, get_experiment_store
 
@@ -69,13 +67,18 @@ class ExperimentService:
                 ExperimentErrorCode.UNSUPPORTED_EXPERIMENT_TYPE,
                 f"experiment type '{spec.experiment_type}' is not registered",
             )
-        return {"draft": spec.model_dump(mode="json"), "valid": True,
-                "spec_digest": spec.spec_digest()}
+        return {
+            "draft": spec.model_dump(mode="json"),
+            "valid": True,
+            "spec_digest": spec.spec_digest(),
+        }
 
     # -- versions -----------------------------------------------------------
 
     def freeze_new_version(
-        self, experiment_id: str, spec: ExperimentSpec,
+        self,
+        experiment_id: str,
+        spec: ExperimentSpec,
         parent_version_id: str | None = None,
     ) -> dict[str, Any]:
         if self._store.get_experiment(experiment_id) is None:
@@ -99,8 +102,9 @@ class ExperimentService:
 
     # -- predictions (Prediction Before Result, R2) --------------------------
 
-    def add_prediction(self, version_id: str,
-                       payload: PredictionCreate | dict[str, Any]) -> dict[str, Any]:
+    def add_prediction(
+        self, version_id: str, payload: PredictionCreate | dict[str, Any]
+    ) -> dict[str, Any]:
         if not isinstance(payload, PredictionCreate):
             payload = PredictionCreate.model_validate(payload)
         version = self.get_version(version_id)
@@ -134,10 +138,12 @@ class ExperimentService:
         spec = self.load_spec(version_id)
         if strategy_id not in {s.id for s in spec.strategies}:
             raise ExperimentError(
-                ExperimentErrorCode.INVALID_PARAMETER, f"unknown strategy '{strategy_id}'")
+                ExperimentErrorCode.INVALID_PARAMETER, f"unknown strategy '{strategy_id}'"
+            )
         has_result = self._latest_result_for_version(version_id) is not None
         return self._store.record_skip(
-            version["experiment_id"], version_id, strategy_id, has_result)
+            version["experiment_id"], version_id, strategy_id, has_result
+        )
 
     def list_predictions(self, version_id: str) -> list[dict[str, Any]]:
         self.get_version(version_id)
@@ -145,9 +151,11 @@ class ExperimentService:
 
     def prediction_feedback(self, version_id: str, strategy_id: str) -> dict[str, Any]:
         """forecast_error metrics for the recorded prediction (P14)."""
-        predictions = [p for p in self.list_predictions(version_id)
-                       if p["strategy_id"] == strategy_id
-                       and p["predicted_probability"] is not None]
+        predictions = [
+            p
+            for p in self.list_predictions(version_id)
+            if p["strategy_id"] == strategy_id and p["predicted_probability"] is not None
+        ]
         if not predictions:
             raise ExperimentError(ExperimentErrorCode.NOT_FOUND, "no prediction recorded")
         prediction = predictions[0]
@@ -156,7 +164,8 @@ class ExperimentService:
             raise ExperimentError(ExperimentErrorCode.NOT_FOUND, "no result yet")
         envelope = ExperimentResultEnvelope.model_validate_json(result["result_json"])
         strategy_result = next(
-            (s for s in envelope.strategies if s.strategy_id == strategy_id), None)
+            (s for s in envelope.strategies if s.strategy_id == strategy_id), None
+        )
         if strategy_result is None:
             raise ExperimentError(ExperimentErrorCode.NOT_FOUND, "strategy result missing")
         analytical = strategy_result.analytical_probability
@@ -191,14 +200,20 @@ class ExperimentService:
         if run.get("reused"):
             existing = self._result_if_succeeded(run["id"])
             if existing:
-                return RunOutcome(run["id"], RunStatus.SUCCEEDED.value,
-                                  existing["envelope"], existing["digest"], True)
+                return RunOutcome(
+                    run["id"],
+                    RunStatus.SUCCEEDED.value,
+                    existing["envelope"],
+                    existing["digest"],
+                    True,
+                )
         try:
             self._store.mark_running(run["id"])
             envelope = engine.run_experiment(spec)
             digest = self._store.complete_run(run["id"], envelope)
-            return RunOutcome(run["id"], RunStatus.SUCCEEDED.value, envelope, digest,
-                              bool(run.get("reused")))
+            return RunOutcome(
+                run["id"], RunStatus.SUCCEEDED.value, envelope, digest, bool(run.get("reused"))
+            )
         except ExperimentError:
             self._store.fail_run(run["id"], "engine rejected parameters")
             raise
@@ -229,7 +244,8 @@ class ExperimentService:
     def compare_versions(self, version_ids: list[str]) -> dict[str, Any]:
         if len(version_ids) < 2:
             raise ExperimentError(
-                ExperimentErrorCode.INVALID_PARAMETER, "compare needs >= 2 versions")
+                ExperimentErrorCode.INVALID_PARAMETER, "compare needs >= 2 versions"
+            )
         entries: list[dict[str, Any]] = []
         for vid in version_ids:
             spec = self.load_spec(vid)
@@ -237,16 +253,20 @@ class ExperimentService:
             succeeded = [r for r in runs if r["status"] == RunStatus.SUCCEEDED.value]
             latest = succeeded[0] if succeeded else None
             result = self._store.get_result(latest["id"]) if latest else None
-            entries.append({
-                "version_id": vid,
-                "version_number": self.get_version(vid)["version_number"],
-                "parameters": spec.parameters.model_dump(mode="json"),
-                "strategies": [s.id for s in spec.strategies],
-                "spec_digest": spec.spec_digest(),
-                "latest_run_id": latest["id"] if latest else None,
-                "result_summary": json.loads(result["result_json"])["strategies"] if result else None,
-                "result_digest": result["result_digest"] if result else None,
-            })
+            entries.append(
+                {
+                    "version_id": vid,
+                    "version_number": self.get_version(vid)["version_number"],
+                    "parameters": spec.parameters.model_dump(mode="json"),
+                    "strategies": [s.id for s in spec.strategies],
+                    "spec_digest": spec.spec_digest(),
+                    "latest_run_id": latest["id"] if latest else None,
+                    "result_summary": json.loads(result["result_json"])["strategies"]
+                    if result
+                    else None,
+                    "result_digest": result["result_digest"] if result else None,
+                }
+            )
         return {"versions": entries}
 
     # -- export --------------------------------------------------------------
@@ -260,7 +280,8 @@ class ExperimentService:
         predictions = self._store.list_predictions(version["id"])
         return {
             "finding": self._build_finding(
-                experiment, version, run, envelope, predictions, result["result_digest"]),
+                experiment, version, run, envelope, predictions, result["result_digest"]
+            ),
             "raw": envelope.model_dump(mode="json"),
         }
 
@@ -280,8 +301,7 @@ class ExperimentService:
             result = self._store.get_result(run_id)
             if result:
                 return {
-                    "envelope": ExperimentResultEnvelope.model_validate_json(
-                        result["result_json"]),
+                    "envelope": ExperimentResultEnvelope.model_validate_json(result["result_json"]),
                     "digest": result["result_digest"],
                 }
         return None
@@ -298,40 +318,50 @@ class ExperimentService:
         spec = ExperimentSpec.model_validate_json(version["spec_json"])
         strategy_rows = []
         for s in envelope.strategies:
-            pred = next((p for p in predictions
-                         if p["strategy_id"] == s.strategy_id
-                         and p["predicted_probability"] is not None), None)
-            strategy_rows.append({
-                "strategy_id": s.strategy_id,
-                "analytical": s.analytical_probability,
-                "simulated": s.simulated_probability,
-                "confidence_interval": [s.ci95_low, s.ci95_high],
-                "prediction": {
-                    "predicted_probability": pred["predicted_probability"] if pred else None,
-                    "confidence": pred["confidence"] if pred else None,
-                    "reasoning": pred["reasoning"] if pred else None,
-                    "timing": pred["prediction_timing"] if pred else "NONE",
-                    "forecast_error_pp":
-                        (pred["predicted_probability"] - s.analytical_probability) * 100.0
-                        if pred else None,
-                },
-                "evidence": {
-                    "evidence_type": "SIMULATION" if s.simulations else "ANALYTICAL",
-                    "spec_digest": version["spec_digest"],
-                    "result_digest": s.result_digest,
-                },
-            })
-        fixed = next((s for s in envelope.strategies
-                      if s.strategy.learning_increment == 0.0), None)
+            pred = next(
+                (
+                    p
+                    for p in predictions
+                    if p["strategy_id"] == s.strategy_id and p["predicted_probability"] is not None
+                ),
+                None,
+            )
+            strategy_rows.append(
+                {
+                    "strategy_id": s.strategy_id,
+                    "analytical": s.analytical_probability,
+                    "simulated": s.simulated_probability,
+                    "confidence_interval": [s.ci95_low, s.ci95_high],
+                    "prediction": {
+                        "predicted_probability": pred["predicted_probability"] if pred else None,
+                        "confidence": pred["confidence"] if pred else None,
+                        "reasoning": pred["reasoning"] if pred else None,
+                        "timing": pred["prediction_timing"] if pred else "NONE",
+                        "forecast_error_pp": (
+                            pred["predicted_probability"] - s.analytical_probability
+                        )
+                        * 100.0
+                        if pred
+                        else None,
+                    },
+                    "evidence": {
+                        "evidence_type": "SIMULATION" if s.simulations else "ANALYTICAL",
+                        "spec_digest": version["spec_digest"],
+                        "result_digest": s.result_digest,
+                    },
+                }
+            )
+        fixed = next((s for s in envelope.strategies if s.strategy.learning_increment == 0.0), None)
         cognitive = {
             "original_belief": "单次成功率1%，尝试100次应该接近必然成功",
             "experiment_finding": (
                 f"在独立且固定概率的假设下，尝试 {spec.parameters.attempts} 次"
                 f"至少成功一次的概率约为 {fixed.analytical_probability:.1%}"
-                if fixed else None),
+                if fixed
+                else None
+            ),
             "probable_error_source": "混淆了期望成功次数与至少成功一次的概率",
-            "cognitive_revision_proposal": (
-                "期望成功次数为1并不意味着至少成功一次的概率接近100%"),
+            "cognitive_revision_proposal": ("期望成功次数为1并不意味着至少成功一次的概率接近100%"),
             "applicable_boundary": "独立重复试验、固定成功率",
             "status": "CANDIDATE",  # 认知修正是候选建议，需用户确认 (§18.1)
             "follow_up_questions": [
@@ -368,7 +398,8 @@ class ExperimentService:
                 "execution_backend": run.get("execution_backend", ""),
                 "seed": spec.parameters.seed,
                 "rng_algorithm": envelope.strategies[0].rng_algorithm
-                if envelope.strategies else "",
+                if envelope.strategies
+                else "",
                 "python_version": envelope.python_version,
                 "numpy_version": envelope.numpy_version,
                 "started_at": run.get("started_at"),

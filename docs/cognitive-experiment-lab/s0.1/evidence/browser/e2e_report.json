@@ -1,0 +1,40 @@
+{
+ "console_errors": [],
+ "network_errors": [],
+ "steps": [
+  {
+   "step": "home_loaded",
+   "url": "http://127.0.0.1:3100/chat?dt_workspace="
+  },
+  {
+   "step": "experiment_entry_visible",
+   "value": true
+  },
+  {
+   "step": "draft_created"
+  },
+  {
+   "step": "prediction_submitted"
+  },
+  {
+   "step": "run_executed"
+  },
+  {
+   "step": "param_adjusted_and_rerun"
+  },
+  {
+   "step": "refreshed"
+  }
+ ],
+ "screenshots": [
+  "01_deeptutor_home.png",
+  "02_experiment_lab_entry.png",
+  "03_experiment_question.png",
+  "05_prediction_before_run.png",
+  "06_probability_result.png",
+  "07_monte_carlo_convergence.png",
+  "08_parameter_adjustment.png",
+  "09_strategy_comparison.png",
+  "10_version_history.png"
+ ]
+}

@@ -10,13 +10,13 @@ runtime home boundary and is reserved for future multi-user scoping.
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import json
+from pathlib import Path
 import sqlite3
 import threading
-import uuid
-from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any
+import uuid
 
 from deeptutor.experiments.models import (
     ExperimentResultEnvelope,
@@ -115,8 +115,9 @@ def _digest_result(envelope: ExperimentResultEnvelope) -> str:
         ],
     }
     return hashlib.sha256(
-        json.dumps(payload, sort_keys=True, ensure_ascii=False,
-                   separators=(",", ":")).encode("utf-8")
+        json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode(
+            "utf-8"
+        )
     ).hexdigest()
 
 
@@ -127,9 +128,7 @@ class ExperimentStore:
         if db_path is None:
             from deeptutor.services.path_service import get_path_service
 
-            db_path = (
-                Path(get_path_service().get_user_root()) / "experiments" / "experiments.db"
-            )
+            db_path = Path(get_path_service().get_user_root()) / "experiments" / "experiments.db"
         path = Path(db_path)
         path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
@@ -145,8 +144,9 @@ class ExperimentStore:
 
     # -- experiments --------------------------------------------------------
 
-    def create_experiment(self, title: str, experiment_type: str,
-                          owner_id: str = "local") -> dict[str, Any]:
+    def create_experiment(
+        self, title: str, experiment_type: str, owner_id: str = "local"
+    ) -> dict[str, Any]:
         row = {
             "id": f"exp_{uuid.uuid4().hex[:12]}",
             "owner_id": owner_id,
@@ -164,9 +164,7 @@ class ExperimentStore:
         return row
 
     def get_experiment(self, experiment_id: str) -> dict[str, Any] | None:
-        cur = self._conn.execute(
-            "SELECT * FROM experiments WHERE id = ?", (experiment_id,)
-        )
+        cur = self._conn.execute("SELECT * FROM experiments WHERE id = ?", (experiment_id,))
         row = cur.fetchone()
         return dict(row) if row else None
 
@@ -177,9 +175,7 @@ class ExperimentStore:
                 (owner_id,),
             )
         else:
-            cur = self._conn.execute(
-                "SELECT * FROM experiments ORDER BY created_at DESC"
-            )
+            cur = self._conn.execute("SELECT * FROM experiments ORDER BY created_at DESC")
         return [dict(r) for r in cur.fetchall()]
 
     # -- versions (immutable, INSERT-only) ----------------------------------
@@ -230,9 +226,7 @@ class ExperimentStore:
         return row
 
     def get_version(self, version_id: str) -> dict[str, Any] | None:
-        cur = self._conn.execute(
-            "SELECT * FROM experiment_versions WHERE id = ?", (version_id,)
-        )
+        cur = self._conn.execute("SELECT * FROM experiment_versions WHERE id = ?", (version_id,))
         row = cur.fetchone()
         return dict(row) if row else None
 
@@ -324,20 +318,16 @@ class ExperimentStore:
                 raise
         return digest
 
-    def fail_run(self, run_id: str, error: str,
-                 status: RunStatus = RunStatus.FAILED) -> None:
+    def fail_run(self, run_id: str, error: str, status: RunStatus = RunStatus.FAILED) -> None:
         with self._lock:
             self._conn.execute(
-                "UPDATE experiment_runs SET status = ?, error = ?, completed_at = ? "
-                "WHERE id = ?",
+                "UPDATE experiment_runs SET status = ?, error = ?, completed_at = ? WHERE id = ?",
                 (status.value, error[:2000], _utcnow(), run_id),
             )
             self._conn.commit()
 
     def get_run(self, run_id: str) -> dict[str, Any] | None:
-        cur = self._conn.execute(
-            "SELECT * FROM experiment_runs WHERE id = ?", (run_id,)
-        )
+        cur = self._conn.execute("SELECT * FROM experiment_runs WHERE id = ?", (run_id,))
         row = cur.fetchone()
         return dict(row) if row else None
 
@@ -350,9 +340,7 @@ class ExperimentStore:
         return [dict(r) for r in cur.fetchall()]
 
     def get_result(self, run_id: str) -> dict[str, Any] | None:
-        cur = self._conn.execute(
-            "SELECT * FROM experiment_results WHERE run_id = ?", (run_id,)
-        )
+        cur = self._conn.execute("SELECT * FROM experiment_results WHERE run_id = ?", (run_id,))
         row = cur.fetchone()
         return dict(row) if row else None
 
@@ -385,12 +373,12 @@ class ExperimentStore:
         same (version, strategy) — predictions are never overwritten (G40).
         When the run result already exists, timing is POST_RESULT; a caller
         that wants an explicit skip uses ``record_skip``."""
-        timing = PredictionTiming.POST_RESULT.value if has_result \
-            else PredictionTiming.PRE_RESULT.value
+        timing = (
+            PredictionTiming.POST_RESULT.value if has_result else PredictionTiming.PRE_RESULT.value
+        )
         if not has_result:
             existing = self._conn.execute(
-                "SELECT prediction_id FROM predictions WHERE version_id = ? "
-                "AND strategy_id = ?",
+                "SELECT prediction_id FROM predictions WHERE version_id = ? AND strategy_id = ?",
                 (version_id, strategy_id),
             ).fetchone()
             if existing:
@@ -418,10 +406,12 @@ class ExperimentStore:
             self._conn.commit()
         return row, None
 
-    def record_skip(self, experiment_id: str, version_id: str, strategy_id: str,
-                    has_result: bool) -> dict[str, Any]:
-        timing = PredictionTiming.POST_RESULT.value if has_result \
-            else PredictionTiming.SKIPPED.value
+    def record_skip(
+        self, experiment_id: str, version_id: str, strategy_id: str, has_result: bool
+    ) -> dict[str, Any]:
+        timing = (
+            PredictionTiming.POST_RESULT.value if has_result else PredictionTiming.SKIPPED.value
+        )
         row = {
             "prediction_id": f"pred_{uuid.uuid4().hex[:12]}",
             "experiment_id": experiment_id,

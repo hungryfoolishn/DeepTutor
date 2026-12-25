@@ -8,8 +8,8 @@ models — nothing downstream trusts unvalidated dicts.
 
 from __future__ import annotations
 
-import math
 from enum import Enum
+import math
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -127,7 +127,9 @@ class ExperimentSpec(BaseModel):
         import json
 
         canonical = json.dumps(
-            self.model_dump(mode="json"), sort_keys=True, ensure_ascii=False,
+            self.model_dump(mode="json"),
+            sort_keys=True,
+            ensure_ascii=False,
             separators=(",", ":"),
         )
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest()

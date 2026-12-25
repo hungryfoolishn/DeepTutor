@@ -2,6 +2,7 @@ import { CalendarDays } from 'lucide-react'
 import { LEARNING_HUB } from '@/lib/learning-routes'
 import {
   Bot,
+  FlaskConical,
   GraduationCap,
   HeartHandshake,
   House,
@@ -86,6 +87,13 @@ export const PRIMARY_NAV: NavEntry[] = [
     icon: Bot,
     tooltipKey: 'Agents tooltip',
     defaultCollapsed: true,
+  },
+  {
+    href: '/experiment',
+    label: 'Experiment Lab',
+    icon: FlaskConical,
+    surfaces: ['chat'],
+    defaultCollapsed: false,
   },
 ]
 

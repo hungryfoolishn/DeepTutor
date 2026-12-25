@@ -1,0 +1,7 @@
+case     attempts    sims   wall_ms  check
+PERF-01       100    1000     127.2 PASS
+PERF-02       100   10000      19.3 PASS
+PERF-03       100  100000     127.9 PASS
+PERF-03       100  100000     123.3 PASS (rep2)
+PERF-04       500  100000     576.8 PASS
+PERF-05      1000  100000    1171.9 PASS

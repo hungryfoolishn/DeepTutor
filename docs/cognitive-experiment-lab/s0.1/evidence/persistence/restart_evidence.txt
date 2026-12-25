@@ -1,0 +1,5 @@
+experiments before restart: 3
+versions of exp_31d82533a679 before: 1
+experiments after restart: 3
+versions after restart: 1
+runs of latest version (count,statuses): 5 ['SUCCEEDED', 'SUCCEEDED', 'SUCCEEDED', 'SUCCEEDED', 'SUCCEEDED']

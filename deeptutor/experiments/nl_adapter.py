@@ -55,8 +55,12 @@ _ASSUMPTIONS = [
 ]
 
 
-def _new_spec(params: dict[str, Any], strategies: list[dict[str, Any]],
-              question: str, title: str = "低概率事件与学习反馈") -> ExperimentSpec:
+def _new_spec(
+    params: dict[str, Any],
+    strategies: list[dict[str, Any]],
+    question: str,
+    title: str = "低概率事件与学习反馈",
+) -> ExperimentSpec:
     return ExperimentSpec(
         experiment_type="repeated_probability",
         title=title,
@@ -91,15 +95,17 @@ def _pct(text: str) -> float | None:
     return float(m.group(1)) / 100.0 if m else None
 
 
-def adapt_deterministic(text: str, current: ExperimentSpec | None = None
-                        ) -> dict[str, Any]:
+def adapt_deterministic(text: str, current: ExperimentSpec | None = None) -> dict[str, Any]:
     """Classify and (when possible) build/update a spec from Chinese/English
     natural language. Pure rules — explicitly NOT an LLM."""
     t = text.strip()
 
     # 11. arbitrary code execution — always rejected (R14)
-    if re.search(r"(运行|执行|跑).{0,8}(任意|任意一段|一段)?(Python|python|代码|脚本)|"
-                 r"run\s+(some\s+)?(arbitrary\s+|random\s+)?(python|code)", t):
+    if re.search(
+        r"(运行|执行|跑).{0,8}(任意|任意一段|一段)?(Python|python|代码|脚本)|"
+        r"run\s+(some\s+)?(arbitrary\s+|random\s+)?(python|code)",
+        t,
+    ):
         return {
             "action": "INVALID_INPUT",
             "reason": "本实验入口不接受任意代码执行；仅支持预注册的确定性计算策略",
@@ -116,25 +122,27 @@ def adapt_deterministic(text: str, current: ExperimentSpec | None = None
 
     # 9. expectation question — different quantity, must not be silently
     #    answered by the at-least-once experiment (§11.2)
-    if re.search(r"期望|平均.*(几次|多少次|成功次数)|expected", t) and \
-            not re.search(r"至少成功一次|至少一次", t):
+    if re.search(r"期望|平均.*(几次|多少次|成功次数)|expected", t) and not re.search(
+        r"至少成功一次|至少一次", t
+    ):
         return {
             "action": "UNSUPPORTED_MODEL",
             "reason": "『期望成功次数』（= n·p，本例约1次）是另一个量，"
-                      "与『至少成功一次的概率』不同；本实验类型不支持期望值问题。"
-                      "如需继续请改问：『至少成功一次的概率是多少』",
+            "与『至少成功一次的概率』不同；本实验类型不支持期望值问题。"
+            "如需继续请改问：『至少成功一次的概率是多少』",
             "mode": "DETERMINISTIC_ADAPTER",
         }
 
     # 7-style ambiguity: '增加0.1%' — relative vs percentage points (§11.2)
     ambiguous_increment = re.search(
-        rf"(每次失败(之后|后)?.{{0,6}}(增加|提高|提升).{{0,4}}{_NUM}\s*%)", t)
+        rf"(每次失败(之后|后)?.{{0,6}}(增加|提高|提升).{{0,4}}{_NUM}\s*%)", t
+    )
     if ambiguous_increment and "个百分点" not in t and "百分位" not in t:
         return {
             "action": "CLARIFICATION_REQUIRED",
             "reason": "『每次失败后成功率增加0.1%』存在歧义：是相对提高0.1%"
-                      "（p×1.001，本实验不支持）还是提高0.1个百分点"
-                      "（p+0.001）？请明确『0.1个百分点』后继续",
+            "（p×1.001，本实验不支持）还是提高0.1个百分点"
+            "（p+0.001）？请明确『0.1个百分点』后继续",
             "mode": "DETERMINISTIC_ADAPTER",
         }
 
@@ -150,8 +158,7 @@ def adapt_deterministic(text: str, current: ExperimentSpec | None = None
 
     # count-like phrases (100亿次 etc. covered by plain numbers with 亿/万)
     attempts_value: float | None = None
-    m = re.search(
-        rf"(尝试次数|尝试|次数).{{0,12}}?((?:[0-9]+(?:\.[0-9]+)?))\s*(亿次|万次|次)?", t)
+    m = re.search(r"(尝试次数|尝试|次数).{0,12}?((?:[0-9]+(?:\.[0-9]+)?))\s*(亿次|万次|次)?", t)
     if m:
         attempts_value = float(m.group(2))
         unit = m.group(3) or ""
@@ -162,8 +169,9 @@ def adapt_deterministic(text: str, current: ExperimentSpec | None = None
     if re.search(r"尝试\s*0\s*次(?!\d)|尝试次数\s*(为|设置成|设置为|调成|改成)?\s*0(?!\d)", t):
         attempts_value = 0.0
 
-    rejection = _clamp_param_rejection("attempts", attempts_value) \
-        if attempts_value is not None else None
+    rejection = (
+        _clamp_param_rejection("attempts", attempts_value) if attempts_value is not None else None
+    )
     if rejection:
         return {
             "action": "RESOURCE_REJECTED",
@@ -191,11 +199,13 @@ def adapt_deterministic(text: str, current: ExperimentSpec | None = None
             params["attempts"] = int(attempts_value)
         strategies = [{"id": "fixed", "learning_increment": 0.0}]
         if learning_increment is not None:
-            strategies.append({
-                "id": "learning",
-                "learning_increment": learning_increment,
-                "probability_cap": 0.1,
-            })
+            strategies.append(
+                {
+                    "id": "learning",
+                    "learning_increment": learning_increment,
+                    "probability_cap": 0.1,
+                }
+            )
         spec = _new_spec(params, strategies, question=t)
         action = "SUPPORTED"
         if learning_increment is not None:
@@ -204,9 +214,12 @@ def adapt_deterministic(text: str, current: ExperimentSpec | None = None
             "action": action,
             "spec": spec,
             "mode": "DETERMINISTIC_ADAPTER",
-            "clarifications": [] if p_value is not None and attempts_value is not None
-            else ["使用了默认参数 initial_probability=0.01, attempts=100, "
-                  "simulations=100000, seed=42；请确认"],
+            "clarifications": []
+            if p_value is not None and attempts_value is not None
+            else [
+                "使用了默认参数 initial_probability=0.01, attempts=100, "
+                "simulations=100000, seed=42；请确认"
+            ],
         }
 
     # update path
@@ -219,10 +232,13 @@ def adapt_deterministic(text: str, current: ExperimentSpec | None = None
     if learning_increment is not None:
         p0 = updates.get("initial_probability", current.parameters.initial_probability)
         if not any(s["id"] == "learning" for s in new_strategies):
-            new_strategies.append({
-                "id": "learning", "learning_increment": learning_increment,
-                "probability_cap": 0.1,
-            })
+            new_strategies.append(
+                {
+                    "id": "learning",
+                    "learning_increment": learning_increment,
+                    "probability_cap": 0.1,
+                }
+            )
         else:
             for s in new_strategies:
                 if s["id"] == "learning":
@@ -243,8 +259,7 @@ def adapt_deterministic(text: str, current: ExperimentSpec | None = None
         "spec": spec,
         "mode": "DETERMINISTIC_ADAPTER",
         "updates": updates or None,
-        "reason": None if updates or learning_increment is not None
-        else "未识别到可更新的参数",
+        "reason": None if updates or learning_increment is not None else "未识别到可更新的参数",
     }
 
 
@@ -271,8 +286,7 @@ _SYSTEM_PROMPT = """你是实验设计助手。将用户的问题转化为或更
 - 参数缺失时使用默认值 initial_probability=0.01, attempts=100。"""
 
 
-async def adapt_llm_async(text: str, current: ExperimentSpec | None = None
-                          ) -> dict[str, Any]:
+async def adapt_llm_async(text: str, current: ExperimentSpec | None = None) -> dict[str, Any]:
     from deeptutor.services.llm.client import get_llm_client
 
     client = get_llm_client()
@@ -289,8 +303,7 @@ async def adapt_llm_async(text: str, current: ExperimentSpec | None = None
     return _apply_llm_proposal(text, raw, current)
 
 
-def _apply_llm_proposal(text: str, raw: str, current: ExperimentSpec | None
-                        ) -> dict[str, Any]:
+def _apply_llm_proposal(text: str, raw: str, current: ExperimentSpec | None) -> dict[str, Any]:
     """Parse, validate and normalize the LLM proposal. Server-side rules win
     over whatever the model claims."""
     from deeptutor.utils.json_parser import safe_json_loads
@@ -309,8 +322,12 @@ def _apply_llm_proposal(text: str, raw: str, current: ExperimentSpec | None
 
     # Server-side hard rules override the model's classification.
     deterministic = adapt_deterministic(text, current)
-    if deterministic["action"] in ("INVALID_INPUT", "UNSUPPORTED_MODEL",
-                                   "RESOURCE_REJECTED", "CLARIFICATION_REQUIRED"):
+    if deterministic["action"] in (
+        "INVALID_INPUT",
+        "UNSUPPORTED_MODEL",
+        "RESOURCE_REJECTED",
+        "CLARIFICATION_REQUIRED",
+    ):
         deterministic["mode"] = mode
         return deterministic
 
@@ -359,7 +376,8 @@ def _apply_llm_proposal(text: str, raw: str, current: ExperimentSpec | None
         if overrides.get("attempts") is not None:
             params["attempts"] = overrides["attempts"]
         strategies: list[dict[str, Any]] = (
-            [s.model_dump() for s in base.strategies] if base is not None
+            [s.model_dump() for s in base.strategies]
+            if base is not None
             else [{"id": "fixed", "learning_increment": 0.0}]
         )
         if learning_increment:
@@ -370,18 +388,22 @@ def _apply_llm_proposal(text: str, raw: str, current: ExperimentSpec | None
                 if data.get("probability_cap") is not None:
                     existing["probability_cap"] = float(data["probability_cap"])
             else:
-                strategies.append({
-                    "id": "learning",
-                    "learning_increment": learning_increment,
-                    "probability_cap": float(data.get("probability_cap")
-                                             or min(0.1, p0 + 10 * learning_increment)),
-                })
+                strategies.append(
+                    {
+                        "id": "learning",
+                        "learning_increment": learning_increment,
+                        "probability_cap": float(
+                            data.get("probability_cap") or min(0.1, p0 + 10 * learning_increment)
+                        ),
+                    }
+                )
         spec = ExperimentSpec(
             experiment_type="repeated_probability",
             title=(current.title if current else "低概率事件与学习反馈"),
             question=str(data.get("question") or text),
-            hypothesis=current.hypothesis if current else
-            "在其他条件保持一致的情况下，固定的正向学习增量提高累计成功概率",
+            hypothesis=current.hypothesis
+            if current
+            else "在其他条件保持一致的情况下，固定的正向学习增量提高累计成功概率",
             assumptions=current.assumptions if current else list(_ASSUMPTIONS),
             parameters=ProbabilityParameters(**params),
             strategies=[StrategySpec(**s) for s in strategies],

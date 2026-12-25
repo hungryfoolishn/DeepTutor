@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import math
 
-import pytest
 from pydantic import ValidationError
+import pytest
 
 from deeptutor.experiments.engine import (
     analytical_fixed,
@@ -27,8 +27,10 @@ from deeptutor.experiments.service import ExperimentError, ExperimentService
 
 def make_spec(**overrides) -> ExperimentSpec:
     params = {
-        "initial_probability": 0.01, "attempts": 100,
-        "simulations": 1000, "seed": 42,
+        "initial_probability": 0.01,
+        "attempts": 100,
+        "simulations": 1000,
+        "seed": 42,
     }
     params.update(overrides.get("parameters", {}))
     strategies = overrides.get("strategies") or [
@@ -129,8 +131,7 @@ class TestGoldenValidation:
 
     def test_g18_cap_below_p0(self):
         with pytest.raises(ValidationError):
-            ProbabilityParameters(initial_probability=0.01, attempts=10,
-                                  simulations=10, seed=1)
+            ProbabilityParameters(initial_probability=0.01, attempts=10, simulations=10, seed=1)
             StrategySpec(id="s", learning_increment=0.5, probability_cap=0.001)
 
     def test_g19_nan(self):
@@ -148,23 +149,33 @@ class TestGoldenValidation:
     def test_g22_unsupported_type(self):
         with pytest.raises(ValidationError):
             ExperimentSpec(
-                experiment_type="bogus_type", title="t", question="q",
+                experiment_type="bogus_type",
+                title="t",
+                question="q",
                 parameters=ProbabilityParameters(
-                    initial_probability=0.01, attempts=10, simulations=10, seed=1),
+                    initial_probability=0.01, attempts=10, simulations=10, seed=1
+                ),
                 strategies=[StrategySpec(id="fixed")],
             )
 
     def test_g23_no_code_injection(self):
         # The spec schema has no field accepting code; extra=forbid rejects it.
         with pytest.raises(ValidationError):
-            ExperimentSpec.model_validate({
-                "experiment_type": "repeated_probability", "title": "t",
-                "question": "q",
-                "parameters": {"initial_probability": 0.01, "attempts": 10,
-                               "simulations": 10, "seed": 1},
-                "strategies": [{"id": "fixed", "learning_increment": 0.0}],
-                "code": "import os; os.system('rm -rf /')",
-            })
+            ExperimentSpec.model_validate(
+                {
+                    "experiment_type": "repeated_probability",
+                    "title": "t",
+                    "question": "q",
+                    "parameters": {
+                        "initial_probability": 0.01,
+                        "attempts": 10,
+                        "simulations": 10,
+                        "seed": 1,
+                    },
+                    "strategies": [{"id": "fixed", "learning_increment": 0.0}],
+                    "code": "import os; os.system('rm -rf /')",
+                }
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -278,9 +289,12 @@ class TestGoldenLifecycle:
         out = service.create_experiment(make_spec())
         exp_id = out["experiment"]["id"]
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-            futures = [pool.submit(service.freeze_new_version, exp_id,
-                                   make_spec(parameters={"attempts": 200 + i}))
-                       for i in range(4)]
+            futures = [
+                pool.submit(
+                    service.freeze_new_version, exp_id, make_spec(parameters={"attempts": 200 + i})
+                )
+                for i in range(4)
+            ]
             numbers = sorted(f.result()["version_number"] for f in futures)
         assert numbers == [2, 3, 4, 5]
 
@@ -293,7 +307,8 @@ class TestGoldenLifecycle:
         with pytest.raises(Exception):
             store._conn.execute(
                 "INSERT INTO experiment_results (id, run_id, result_json, "
-                "result_digest, created_at) VALUES ('x', 'no-such-run', '{}', 'd', 't')")
+                "result_digest, created_at) VALUES ('x', 'no-such-run', '{}', 'd', 't')"
+            )
             store._conn.commit()
 
     def test_g37_stale_running_recovered(self, service):
@@ -324,8 +339,14 @@ class TestGoldenPredictions:
         out = service.create_experiment(make_spec(simulations=5000))
         vid = out["version"]["id"]
         pred = service.add_prediction(
-            vid, {"strategy_id": "fixed", "predicted_probability": 0.90,
-                  "confidence": 0.8, "reasoning": "尝试100次应该接近必然成功"})
+            vid,
+            {
+                "strategy_id": "fixed",
+                "predicted_probability": 0.90,
+                "confidence": 0.8,
+                "reasoning": "尝试100次应该接近必然成功",
+            },
+        )
         assert pred["prediction_timing"] == "PRE_RESULT"
         service.execute_run(vid)
         feedback = service.prediction_feedback(vid, "fixed")
@@ -342,26 +363,22 @@ class TestGoldenPredictions:
     def test_g40_no_overwrite(self, service):
         out = service.create_experiment(make_spec())
         vid = out["version"]["id"]
-        service.add_prediction(
-            vid, {"strategy_id": "fixed", "predicted_probability": 0.9})
+        service.add_prediction(vid, {"strategy_id": "fixed", "predicted_probability": 0.9})
         with pytest.raises(ExperimentError) as exc:
-            service.add_prediction(
-                vid, {"strategy_id": "fixed", "predicted_probability": 0.5})
+            service.add_prediction(vid, {"strategy_id": "fixed", "predicted_probability": 0.5})
         assert exc.value.error_code == "prediction_exists"
 
     def test_g41_post_result_marked(self, service):
         out = service.create_experiment(make_spec())
         vid = out["version"]["id"]
         service.execute_run(vid)
-        pred = service.add_prediction(
-            vid, {"strategy_id": "fixed", "predicted_probability": 0.7})
+        pred = service.add_prediction(vid, {"strategy_id": "fixed", "predicted_probability": 0.7})
         assert pred["prediction_timing"] == "POST_RESULT"
 
     def test_g43_new_version_no_prediction_inheritance(self, service):
         out = service.create_experiment(make_spec())
         exp_id, v1 = out["experiment"]["id"], out["version"]["id"]
-        service.add_prediction(
-            v1, {"strategy_id": "fixed", "predicted_probability": 0.9})
+        service.add_prediction(v1, {"strategy_id": "fixed", "predicted_probability": 0.9})
         v2 = service.freeze_new_version(exp_id, make_spec(parameters={"attempts": 500}))
         assert service.list_predictions(v2["id"]) == []
 

@@ -96,7 +96,7 @@ async def parse_experiment(request: ParseRequest) -> dict[str, Any]:
             return {
                 "action": "CLARIFICATION_REQUIRED",
                 "reason": f"LLM 不可用（{type(exc).__name__}）；"
-                          "可改用确定性适配器（use_llm=false）",
+                "可改用确定性适配器（use_llm=false）",
                 "mode": "REAL_LLM",
                 "llm_error": type(exc).__name__,
             }
@@ -124,8 +124,9 @@ def list_experiments() -> dict[str, Any]:
 def get_experiment(experiment_id: str) -> dict[str, Any]:
     experiment = get_experiment_service()._store.get_experiment(experiment_id)
     if not experiment:
-        raise HTTPException(status_code=404, detail={
-            "error_code": "not_found", "message": "experiment not found"})
+        raise HTTPException(
+            status_code=404, detail={"error_code": "not_found", "message": "experiment not found"}
+        )
     return experiment
 
 
@@ -136,8 +137,7 @@ def get_experiment(experiment_id: str) -> dict[str, Any]:
 def create_version(experiment_id: str, payload: VersionCreateRequest) -> dict[str, Any]:
     service = get_experiment_service()
     try:
-        version = service.freeze_new_version(
-            experiment_id, payload.spec, payload.parent_version_id)
+        version = service.freeze_new_version(experiment_id, payload.spec, payload.parent_version_id)
         # An experiment created via create_version needs a parent record; the
         # service enforces existence.
         return version

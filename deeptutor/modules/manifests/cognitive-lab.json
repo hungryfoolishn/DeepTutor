@@ -25,7 +25,9 @@
     }
   ],
   "commands": [],
-  "navigation": [],
+  "navigation": [
+    "/experiment"
+  ],
   "services": [],
   "requirements": [],
   "executables": []
