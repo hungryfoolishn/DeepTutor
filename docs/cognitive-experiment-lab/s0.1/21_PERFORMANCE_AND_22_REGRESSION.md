@@ -23,7 +23,8 @@
 |---|---|---|---|
 | tests/experiments（新增） | — | 43/43 PASS | 新增功能 |
 | tests/modules | 首次运行 11 failed（因运行中 serve 进程占用） | **停服后 66/66 PASS** | 环境性，非代码回归 |
-| tests/cli/test_docs_contract.py | 运行中（与 tests/app 合并后台执行） | 见下补记 | — |
+| tests/cli/test_docs_contract.py | 运行中（与 tests/app 合并后台执行） | 6/6 PASS（1.05s） | PASS |
+| tests/app | 运行中 | 后台补记（套件较重） | 补记 |
 | ruff check（全仓） | 3 个上游预存 F402（partners.py:2175 / feishu.py:187 / storage.py:596 — 基线 SHA 即存在） | 新增/修改文件 0 错误 | 无新增 lint 回归 |
 | web typecheck | — | exit 0 | PASS |
 | web build（next build） | — | exit 0，/(workspace)/experiment/page 生成 | PASS |
