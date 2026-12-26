@@ -1,0 +1,212 @@
+[
+ {
+  "id": "EV-000",
+  "file": "analytical_golden.txt",
+  "category": "numerical",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-001",
+  "file": "montecarlo_run1.txt",
+  "category": "numerical",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-002",
+  "file": "probability_reference.py",
+  "category": "numerical",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH (可执行来源脚本)",
+  "execution_mode": "HISTORICAL_VERIFIED",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-003",
+  "file": "reference_output.txt",
+  "category": "numerical",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-004",
+  "file": "restart_evidence.txt",
+  "category": "persistence",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-005",
+  "file": "01_deeptutor_home.png",
+  "category": "browser",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED(Playwright Chromium 产物)",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-006",
+  "file": "02_experiment_lab_entry.png",
+  "category": "browser",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED(Playwright Chromium 产物)",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-007",
+  "file": "03_experiment_question.png",
+  "category": "browser",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED(Playwright Chromium 产物)",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-008",
+  "file": "05_prediction_before_run.png",
+  "category": "browser",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED(Playwright Chromium 产物)",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-009",
+  "file": "06_probability_result.png",
+  "category": "browser",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED(Playwright Chromium 产物)",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-010",
+  "file": "07_monte_carlo_convergence.png",
+  "category": "browser",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED(Playwright Chromium 产物)",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-011",
+  "file": "08_parameter_adjustment.png",
+  "category": "browser",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED(Playwright Chromium 产物)",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-012",
+  "file": "09_strategy_comparison.png",
+  "category": "browser",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED(Playwright Chromium 产物)",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-013",
+  "file": "10_version_history.png",
+  "category": "browser",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED(Playwright Chromium 产物)",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-014",
+  "file": "e2e_experiment_lab.py",
+  "category": "browser",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH (可执行来源脚本)",
+  "execution_mode": "HISTORICAL_VERIFIED",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-015",
+  "file": "e2e_report.json",
+  "category": "browser",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-016",
+  "file": "api_lifecycle_results.json",
+  "category": "api",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-017",
+  "file": "api_lifecycle_test.py",
+  "category": "api",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH (可执行来源脚本)",
+  "execution_mode": "HISTORICAL_VERIFIED",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-018",
+  "file": "prediction_feedback.json",
+  "category": "api",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-019",
+  "file": "strategy_comparison.json",
+  "category": "api",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED",
+  "status": "VERIFIED"
+ },
+ {
+  "id": "EV-020",
+  "file": "performance_observation.txt",
+  "category": "reproducibility",
+  "exists": true,
+  "hash_ok": true,
+  "semantic": "MATCH",
+  "execution_mode": "HISTORICAL_VERIFIED",
+  "status": "VERIFIED"
+ }
+]

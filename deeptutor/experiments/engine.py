@@ -198,10 +198,14 @@ def _simulate_strategy(
     done = 0
     convergence: list[CurvePoint] = []
     cp_index = 0
+    # Cell budget per batch: rows × attempts × 8 bytes stays ~80MB regardless
+    # of attempts (A06 — large-attempt runs must not allocate huge matrices).
+    _MAX_CELLS_PER_BATCH = 10_000_000
+    max_rows = max(1, _MAX_CELLS_PER_BATCH // max(n, 1))
     while done < total:
-        # Batch up to the next checkpoint (or end), max 50k rows per draw.
+        # Batch up to the next checkpoint (or end), bounded by the cell budget.
         target = checkpoint_list[cp_index] if cp_index < len(checkpoint_list) else total
-        current = min(target - done, 50_000)
+        current = min(target - done, max_rows, 50_000)
         if current <= 0:
             # Checkpoint reached mid-batch; evaluate and advance.
             convergence.append(CurvePoint(x=float(done), y=successes / done))

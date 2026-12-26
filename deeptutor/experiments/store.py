@@ -54,11 +54,19 @@ CREATE TABLE IF NOT EXISTS experiment_runs (
     engine_version TEXT NOT NULL,
     execution_backend TEXT NOT NULL DEFAULT 'trusted_engine_inprocess',
     idempotency_key TEXT,
+    payload_digest TEXT NOT NULL DEFAULT '',
+    worker_id TEXT,
+    claim_token TEXT,
+    claimed_at TEXT,
+    heartbeat_at TEXT,
+    lease_expires_at TEXT,
     error TEXT NOT NULL DEFAULT '',
     started_at TEXT,
     completed_at TEXT,
     UNIQUE (experiment_version_id, idempotency_key)
 );
+
+CREATE INDEX IF NOT EXISTS idx_runs_by_key ON experiment_runs(idempotency_key);
 
 CREATE TABLE IF NOT EXISTS experiment_results (
     id TEXT PRIMARY KEY,
@@ -92,6 +100,14 @@ CREATE INDEX IF NOT EXISTS idx_predictions_by_version
 
 def _utcnow() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+class IdempotencyConflict(Exception):
+    """An idempotency key was reused with a different payload."""
+
+
+class RunStateError(Exception):
+    """An illegal run-state transition was attempted."""
 
 
 def _digest_result(envelope: ExperimentResultEnvelope) -> str:
@@ -138,6 +154,25 @@ class ExperimentStore:
         self._conn.execute("PRAGMA foreign_keys=ON")
         self._conn.executescript(_SCHEMA)
         self._conn.commit()
+        self._migrate()
+
+    def _migrate(self) -> None:
+        """Non-destructive additive migration for pre-S0.2 databases
+        (S0.1 → S0.2). New columns get backward-compatible defaults; existing
+        rows and results are never rewritten. Idempotent on re-run."""
+        existing = {r[1] for r in self._conn.execute("PRAGMA table_info(experiment_runs)")}
+        additions = {
+            "payload_digest": "TEXT NOT NULL DEFAULT ''",
+            "worker_id": "TEXT",
+            "claim_token": "TEXT",
+            "claimed_at": "TEXT",
+            "heartbeat_at": "TEXT",
+            "lease_expires_at": "TEXT",
+        }
+        for column, ddl in additions.items():
+            if column not in existing:
+                self._conn.execute(f"ALTER TABLE experiment_runs ADD COLUMN {column} {ddl}")
+        self._conn.commit()
 
     def close(self) -> None:
         self._conn.close()
@@ -164,19 +199,22 @@ class ExperimentStore:
         return row
 
     def get_experiment(self, experiment_id: str) -> dict[str, Any] | None:
-        cur = self._conn.execute("SELECT * FROM experiments WHERE id = ?", (experiment_id,))
-        row = cur.fetchone()
+        with self._lock:
+            cur = self._conn.execute("SELECT * FROM experiments WHERE id = ?", (experiment_id,))
+            row = cur.fetchone()
         return dict(row) if row else None
 
     def list_experiments(self, owner_id: str | None = None) -> list[dict[str, Any]]:
-        if owner_id:
-            cur = self._conn.execute(
-                "SELECT * FROM experiments WHERE owner_id = ? ORDER BY created_at DESC",
-                (owner_id,),
-            )
-        else:
-            cur = self._conn.execute("SELECT * FROM experiments ORDER BY created_at DESC")
-        return [dict(r) for r in cur.fetchall()]
+        with self._lock:
+            if owner_id:
+                cur = self._conn.execute(
+                    "SELECT * FROM experiments WHERE owner_id = ? ORDER BY created_at DESC",
+                    (owner_id,),
+                )
+            else:
+                cur = self._conn.execute("SELECT * FROM experiments ORDER BY created_at DESC")
+            rows = cur.fetchall()
+        return [dict(r) for r in rows]
 
     # -- versions (immutable, INSERT-only) ----------------------------------
 
@@ -226,18 +264,23 @@ class ExperimentStore:
         return row
 
     def get_version(self, version_id: str) -> dict[str, Any] | None:
-        cur = self._conn.execute("SELECT * FROM experiment_versions WHERE id = ?", (version_id,))
-        row = cur.fetchone()
+        with self._lock:
+            cur = self._conn.execute(
+                "SELECT * FROM experiment_versions WHERE id = ?", (version_id,)
+            )
+            row = cur.fetchone()
         return dict(row) if row else None
 
     def list_versions(self, experiment_id: str) -> list[dict[str, Any]]:
-        cur = self._conn.execute(
-            "SELECT id, experiment_id, version_number, parent_version_id, spec_digest, "
-            "created_at FROM experiment_versions WHERE experiment_id = ? "
-            "ORDER BY version_number",
-            (experiment_id,),
-        )
-        return [dict(r) for r in cur.fetchall()]
+        with self._lock:
+            cur = self._conn.execute(
+                "SELECT id, experiment_id, version_number, parent_version_id, spec_digest, "
+                "created_at FROM experiment_versions WHERE experiment_id = ? "
+                "ORDER BY version_number",
+                (experiment_id,),
+            )
+            rows = cur.fetchall()
+        return [dict(r) for r in rows]
 
     def load_version_spec(self, version_id: str) -> ExperimentSpec | None:
         row = self.get_version(version_id)
@@ -254,9 +297,15 @@ class ExperimentStore:
         engine_name: str,
         engine_version: str,
         idempotency_key: str | None = None,
+        payload_digest: str = "",
     ) -> dict[str, Any]:
-        """Create a CREATED run. If a non-terminal run with the same
-        idempotency key exists, return it instead of duplicating (G34)."""
+        """Create a CREATED run.
+
+        Idempotency semantics (A05):
+        - Same key + same version (same payload) → reuse that run (G34).
+        - Same key + different version (different payload) → explicit
+          RUN_CONFLICT; never reuse a result computed from other parameters.
+        """
         if idempotency_key:
             existing = self._conn.execute(
                 "SELECT * FROM experiment_runs WHERE experiment_version_id = ? "
@@ -267,6 +316,17 @@ class ExperimentStore:
                 # Same key → same run, whatever its state: a duplicate submit
                 # never creates a second execution (G34).
                 return dict(existing) | {"reused": True}
+            with self._lock:
+                cross = self._conn.execute(
+                    "SELECT experiment_version_id FROM experiment_runs "
+                    "WHERE idempotency_key = ? AND experiment_version_id != ?",
+                    (idempotency_key, version_id),
+                ).fetchone()
+                if cross:
+                    raise IdempotencyConflict(
+                        f"idempotency key already bound to version "
+                        f"{cross['experiment_version_id']} with different payload"
+                    )
         row = {
             "id": f"run_{uuid.uuid4().hex[:12]}",
             "experiment_version_id": version_id,
@@ -275,33 +335,86 @@ class ExperimentStore:
             "engine_name": engine_name,
             "engine_version": engine_version,
             "idempotency_key": idempotency_key,
+            "payload_digest": payload_digest,
         }
         with self._lock:
             self._conn.execute(
                 "INSERT INTO experiment_runs (id, experiment_version_id, status, seed, "
-                "engine_name, engine_version, idempotency_key) VALUES "
+                "engine_name, engine_version, idempotency_key, payload_digest) VALUES "
                 "(:id, :experiment_version_id, :status, :seed, :engine_name, "
-                ":engine_version, :idempotency_key)",
+                ":engine_version, :idempotency_key, :payload_digest)",
                 row,
             )
             self._conn.commit()
         row["reused"] = False
         return row
 
-    def mark_running(self, run_id: str) -> None:
+    def transition(
+        self,
+        run_id: str,
+        to_status: RunStatus,
+        from_states: tuple[RunStatus, ...],
+        *,
+        error: str | None = None,
+        extra: dict[str, Any] | None = None,
+    ) -> bool:
+        """Guarded state transition: only applies when the current status is
+        one of *from_states*. Terminal states are never left (R19/§15.3).
+        Returns True when the transition was applied."""
         with self._lock:
+            row = self._conn.execute(
+                "SELECT status FROM experiment_runs WHERE id = ?", (run_id,)
+            ).fetchone()
+            if not row:
+                return False
+            current = RunStatus(row["status"])
+            if current.is_terminal() or current not in from_states:
+                return False
+            assignments = ["status = ?", "error = ?", "completed_at = ?"]
+            params: list[Any] = [
+                to_status.value,
+                error or "",
+                _utcnow() if to_status.is_terminal() else None,
+            ]
+            for key, value in (extra or {}).items():
+                assignments.append(f"{key} = ?")
+                params.append(value)
+            params.append(run_id)
             self._conn.execute(
-                "UPDATE experiment_runs SET status = ?, started_at = ? WHERE id = ?",
-                (RunStatus.RUNNING.value, _utcnow(), run_id),
+                f"UPDATE experiment_runs SET {', '.join(assignments)} WHERE id = ?",
+                params,
             )
             self._conn.commit()
+        return True
+
+    def mark_running(self, run_id: str) -> bool:
+        return self.transition(
+            run_id,
+            RunStatus.RUNNING,
+            (RunStatus.CREATED, RunStatus.QUEUED),
+        )
 
     def complete_run(self, run_id: str, envelope: ExperimentResultEnvelope) -> str:
-        """Atomically: result insert + run SUCCEEDED (one transaction)."""
+        """Atomically: result insert + run SUCCEEDED (one transaction).
+
+        Guards (R21): only a RUNNING/QUEUED/CREATED run may succeed; a
+        cancelled/failed run never receives a result; a second completion
+        attempt is rejected instead of producing a second formal result."""
         result_json = envelope.model_dump_json()
         digest = _digest_result(envelope)
         now = _utcnow()
         with self._lock:
+            row = self._conn.execute(
+                "SELECT status FROM experiment_runs WHERE id = ?", (run_id,)
+            ).fetchone()
+            if not row:
+                raise RunStateError(f"unknown run {run_id}")
+            current = RunStatus(row["status"])
+            if current.is_terminal():
+                raise RunStateError(
+                    f"run {run_id} already terminal ({current.value}); "
+                    "no second formal result may be committed"
+                )
             try:
                 self._conn.execute(
                     "INSERT INTO experiment_results (id, run_id, result_json, "
@@ -309,7 +422,8 @@ class ExperimentStore:
                     (f"res_{uuid.uuid4().hex[:12]}", run_id, result_json, digest, now),
                 )
                 self._conn.execute(
-                    "UPDATE experiment_runs SET status = ?, completed_at = ? WHERE id = ?",
+                    "UPDATE experiment_runs SET status = ?, completed_at = ?, "
+                    "error = '' WHERE id = ?",
                     (RunStatus.SUCCEEDED.value, now, run_id),
                 )
                 self._conn.commit()
@@ -327,21 +441,25 @@ class ExperimentStore:
             self._conn.commit()
 
     def get_run(self, run_id: str) -> dict[str, Any] | None:
-        cur = self._conn.execute("SELECT * FROM experiment_runs WHERE id = ?", (run_id,))
-        row = cur.fetchone()
+        with self._lock:
+            cur = self._conn.execute("SELECT * FROM experiment_runs WHERE id = ?", (run_id,))
+            row = cur.fetchone()
         return dict(row) if row else None
 
     def list_runs(self, version_id: str) -> list[dict[str, Any]]:
-        cur = self._conn.execute(
-            "SELECT * FROM experiment_runs WHERE experiment_version_id = ? "
-            "ORDER BY started_at DESC",
-            (version_id,),
-        )
-        return [dict(r) for r in cur.fetchall()]
+        with self._lock:
+            cur = self._conn.execute(
+                "SELECT * FROM experiment_runs WHERE experiment_version_id = ? "
+                "ORDER BY started_at DESC",
+                (version_id,),
+            )
+            rows = cur.fetchall()
+        return [dict(r) for r in rows]
 
     def get_result(self, run_id: str) -> dict[str, Any] | None:
-        cur = self._conn.execute("SELECT * FROM experiment_results WHERE run_id = ?", (run_id,))
-        row = cur.fetchone()
+        with self._lock:
+            cur = self._conn.execute("SELECT * FROM experiment_results WHERE run_id = ?", (run_id,))
+            row = cur.fetchone()
         return dict(row) if row else None
 
     def recover_stale_running(self) -> int:
@@ -351,7 +469,7 @@ class ExperimentStore:
             cur = self._conn.execute(
                 "UPDATE experiment_runs SET status = ?, "
                 "error = 'interrupted by service restart', completed_at = ? "
-                "WHERE status IN ('CREATED','RUNNING')",
+                "WHERE status IN ('CREATED','QUEUED','RUNNING','CANCEL_REQUESTED')",
                 (RunStatus.FAILED.value, _utcnow()),
             )
             self._conn.commit()
@@ -436,11 +554,13 @@ class ExperimentStore:
         return row
 
     def list_predictions(self, version_id: str) -> list[dict[str, Any]]:
-        cur = self._conn.execute(
-            "SELECT * FROM predictions WHERE version_id = ? ORDER BY created_at",
-            (version_id,),
-        )
-        return [dict(r) for r in cur.fetchall()]
+        with self._lock:
+            cur = self._conn.execute(
+                "SELECT * FROM predictions WHERE version_id = ? ORDER BY created_at",
+                (version_id,),
+            )
+            rows = cur.fetchall()
+        return [dict(r) for r in rows]
 
 
 _store: ExperimentStore | None = None

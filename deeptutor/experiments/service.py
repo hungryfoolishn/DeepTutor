@@ -14,15 +14,21 @@ from typing import Any
 
 from deeptutor.experiments import engine
 from deeptutor.experiments.models import (
+    DEFAULT_BUDGET,
     ENGINE_NAME,
     EXPERIMENT_TYPES,
+    ExecutionBudget,
     ExperimentErrorCode,
     ExperimentResultEnvelope,
     ExperimentSpec,
     PredictionCreate,
     RunStatus,
 )
-from deeptutor.experiments.store import ExperimentStore, get_experiment_store
+from deeptutor.experiments.store import (
+    ExperimentStore,
+    IdempotencyConflict,
+    get_experiment_store,
+)
 
 
 class ExperimentError(Exception):
@@ -184,19 +190,56 @@ class ExperimentService:
 
     def create_run(self, version_id: str, idempotency_key: str | None = None) -> dict[str, Any]:
         spec = self.load_spec(version_id)
+        self.check_admission(spec)
         return self._store.create_run(
             version_id=version_id,
             seed=spec.parameters.seed,
             engine_name=ENGINE_NAME,
             engine_version=engine.ENGINE_VERSION,
             idempotency_key=idempotency_key,
+            payload_digest=spec.spec_digest(),
         )
+
+    def check_admission(
+        self, spec: ExperimentSpec, budget: ExecutionBudget = DEFAULT_BUDGET
+    ) -> None:
+        """Server-side resource admission (A06, R09). The LLM cannot raise
+        these limits; violations are rejected before any run is created."""
+        params = spec.parameters
+        work_units = params.attempts * params.simulations
+        if params.attempts > budget.max_attempts:
+            raise ExperimentError(
+                ExperimentErrorCode.RESOURCE_REJECTED,
+                f"attempts={params.attempts} exceeds admission limit {budget.max_attempts}",
+            )
+        if params.simulations > budget.max_simulations:
+            raise ExperimentError(
+                ExperimentErrorCode.RESOURCE_REJECTED,
+                f"simulations={params.simulations} exceeds admission limit "
+                f"{budget.max_simulations}",
+            )
+        if work_units > budget.max_work_units:
+            raise ExperimentError(
+                ExperimentErrorCode.RESOURCE_REJECTED,
+                f"work units {work_units} exceed admission limit {budget.max_work_units}",
+            )
+        if budget.estimate_runtime_seconds(work_units) > budget.max_runtime_seconds:
+            raise ExperimentError(
+                ExperimentErrorCode.RESOURCE_REJECTED,
+                f"estimated runtime exceeds the admission window ({budget.max_runtime_seconds}s)",
+            )
 
     def execute_run(self, version_id: str, idempotency_key: str | None = None) -> RunOutcome:
         """Full synchronous run: create → RUNNING → engine → SUCCEEDED/FAILED.
         A failed engine call never leaves a fake success (R15, G33)."""
         spec = self.load_spec(version_id)
-        run = self.create_run(version_id, idempotency_key)
+        try:
+            run = self.create_run(version_id, idempotency_key)
+        except IdempotencyConflict as exc:
+            raise ExperimentError(
+                ExperimentErrorCode.RUN_CONFLICT,
+                str(exc),
+            ) from exc
         if run.get("reused"):
             existing = self._result_if_succeeded(run["id"])
             if existing:

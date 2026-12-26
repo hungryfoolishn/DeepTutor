@@ -8,6 +8,7 @@ models — nothing downstream trusts unvalidated dicts.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from enum import Enum
 import math
 from typing import Literal
@@ -142,11 +143,53 @@ class ExperimentSpec(BaseModel):
 
 class RunStatus(str, Enum):
     CREATED = "CREATED"
+    QUEUED = "QUEUED"
     RUNNING = "RUNNING"
+    CANCEL_REQUESTED = "CANCEL_REQUESTED"
     SUCCEEDED = "SUCCEEDED"
     FAILED = "FAILED"
-    TIMEOUT = "TIMEOUT"
     CANCELLED = "CANCELLED"
+    TIMEOUT = "TIMEOUT"
+    INTERRUPTED = "INTERRUPTED"
+
+    @classmethod
+    def terminal(cls) -> frozenset["RunStatus"]:
+        return frozenset({cls.SUCCEEDED, cls.FAILED, cls.CANCELLED, cls.TIMEOUT, cls.INTERRUPTED})
+
+    def is_terminal(self) -> bool:
+        return self in self.terminal()
+
+
+# ---------------------------------------------------------------------------
+# Execution budget (A06 — server-side resource admission, R09)
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ExecutionBudget:
+    """Conservative single-host development budget. Server-enforced only;
+    the LLM can never raise it (R09). Values are sized from real
+    measurements: ~10^8 work units ≈ 1.2s ≈ 80MB per batch at 10^7 cells."""
+
+    max_attempts: int = 10_000
+    max_simulations: int = 1_000_000
+    max_work_units: int = 1_000_000_000  # attempts × simulations
+    max_runtime_seconds: int = 120  # per run, wall clock
+    max_memory_bytes: int = 256 * 1024 * 1024  # per run, draws matrix
+    max_output_bytes: int = 8 * 1024 * 1024  # response JSON cap
+    max_concurrent_runs: int = 2
+    max_pending_runs: int = 8
+
+    def estimate_memory_bytes(self, attempts: int, batch_rows: int = 50_000) -> int:
+        # draws matrix: rows × attempts float64
+        return batch_rows * max(attempts, 1) * 8
+
+    def estimate_runtime_seconds(self, work_units: int) -> int:
+        # measured ~1.2s per 10^8 units on the dev host; add 50% headroom
+        return max(1, int(work_units / 100_000_000 * 1.8)) + 2
+
+
+DEFAULT_BUDGET = ExecutionBudget()
 
 
 class CurvePoint(BaseModel):
