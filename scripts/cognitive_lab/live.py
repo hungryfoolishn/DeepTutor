@@ -118,7 +118,7 @@ class SerialClient:
             raise
 
 
-async def run(folder, prior_log=None, limits=LIMITS, dataset="legacy"):
+async def run(folder, prior_log=None, limits=LIMITS, dataset="legacy", only=()):
     rows_source, frozen_hash = DATASETS[dataset]
     if hashlib.sha256(rows_source.read_bytes()).hexdigest() != frozen_hash:
         raise ValueError("dataset changed")
@@ -154,6 +154,7 @@ async def run(folder, prior_log=None, limits=LIMITS, dataset="legacy"):
                 dict(
                     dataset=frozen_hash,
                     dataset_name=dataset,
+                    only=list(only),
                     architecture="a",
                     protocol="anthropic",
                     prior_reservation=[client.count, client.inputs, client.outputs],
@@ -165,8 +166,11 @@ async def run(folder, prior_log=None, limits=LIMITS, dataset="legacy"):
             )
             pipeline = UnderstandingPipeline(manager, client=client)
             cache = {}
+            cases = [
+                row for row in json.loads(rows_source.read_bytes()) if not only or row["id"] in only
+            ]
             for rep in range(1, 4):
-                for row in json.loads(rows_source.read_bytes()):
+                for row in cases:
                     if rep > 1 and row["id"] not in RISK:
                         continue
                     session = f"{rep}-{row['id']}"
@@ -244,6 +248,7 @@ if __name__ == "__main__":
     parser.add_argument("--prior-log", type=Path)
     parser.add_argument("--limit", type=int, nargs=3, metavar=("REQUESTS", "IN", "OUT"))
     parser.add_argument("--dataset", choices=("legacy", "challenge"), default="legacy")
+    parser.add_argument("--only", type=int, nargs="*", default=())
     args = parser.parse_args()
     os.umask(0o077)
     asyncio.run(
@@ -252,5 +257,6 @@ if __name__ == "__main__":
             args.prior_log,
             limits=tuple(args.limit) if args.limit else LIMITS,
             dataset=args.dataset,
+            only=set(args.only),
         )
     )

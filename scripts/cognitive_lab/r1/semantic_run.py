@@ -116,7 +116,7 @@ def sample(client, session, expected, text, final, out, request):
     return row
 
 
-async def run_b(folder, dataset="legacy", limits=LIMITS):
+async def run_b(folder, dataset="legacy", limits=LIMITS, only=()):
     rows_source, frozen_hash = DATASETS[dataset]
     if hashlib.sha256(rows_source.read_bytes()).hexdigest() != frozen_hash:
         raise ValueError("dataset changed")
@@ -125,7 +125,7 @@ async def run_b(folder, dataset="legacy", limits=LIMITS):
         raise ValueError("configuration mismatch")
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     store = ExperimentStore(folder / "drafts.sqlite")
-    cases = json.loads(rows_source.read_bytes())
+    cases = [row for row in json.loads(rows_source.read_bytes()) if not only or row["id"] in only]
     with (folder / "live.jsonl").open("x") as ledger:
         async with httpx.AsyncClient(
             timeout=60,
@@ -138,6 +138,7 @@ async def run_b(folder, dataset="legacy", limits=LIMITS):
                 dict(
                     dataset=frozen_hash,
                     dataset_name=dataset,
+                    only=sorted(only),
                     architecture="b",
                     protocol="anthropic",
                     prompt=hashlib.sha256(PROMPT.encode()).hexdigest(),
@@ -215,6 +216,7 @@ if __name__ == "__main__":
     parser.add_argument("--authorized-output", type=Path, required=True)
     parser.add_argument("--dataset", choices=("legacy", "challenge"), default="legacy")
     parser.add_argument("--limit", type=int, nargs=3, metavar=("REQUESTS", "IN", "OUT"))
+    parser.add_argument("--only", type=int, nargs="*", default=())
     args = parser.parse_args()
     os.umask(0o077)
     asyncio.run(
@@ -222,5 +224,6 @@ if __name__ == "__main__":
             args.authorized_output,
             args.dataset,
             limits=tuple(args.limit) if args.limit else LIMITS,
+            only=set(args.only),
         )
     )

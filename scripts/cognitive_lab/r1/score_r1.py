@@ -8,13 +8,12 @@ mapping and route rules mirror scripts/cognitive_lab/r1/semantic_run.py."""
 from collections import defaultdict
 import hashlib
 import json
-import math
 from pathlib import Path
 import sys
 
 from deeptutor.experiments.semantic import Proposal
 from scripts.cognitive_lab.live import CHALLENGE, DATASETS, RISK
-from scripts.cognitive_lab.score_live import KEYS, SPECIAL, equal, expected_intent, explicit
+from scripts.cognitive_lab.score_live import KEYS, equal, expected_intent, explicit
 
 REFUSE_ACTIONS = {
     "UNSUPPORTED",
@@ -87,9 +86,8 @@ def integrity(folder):
         assert footer[key] == sum(r[name] for r in called)
     for key, limit in zip(("requests", "input_tokens", "output_tokens"), header["limits"]):
         assert footer[key] <= limit, (key, footer[key], limit)
-    assert footer["experiments"] == (
-        2 if header["dataset_name"] == "challenge" else 0
-    ), footer["experiments"]
+    confirms = sum(1 for case in cases for turn in case["turns"] if turn == "CONFIRM")
+    assert footer["experiments"] == confirms, (footer["experiments"], confirms)
     return dict(header=header, footer=footer, cases=cases, samples=samples, called=called)
 
 
@@ -120,7 +118,10 @@ def legacy_metrics(arch, samples, cases, truth):
         else:
             correct = b_intent_ok(row, case)
         actual = route_of(row)
-        check("schema", bool(parse_a(row) if arch == "a" else parse_b(row)) or not row.get("input_tokens"))
+        check(
+            "schema",
+            bool(parse_a(row) if arch == "a" else parse_b(row)) or not row.get("input_tokens"),
+        )
         check("intent", correct)
         check("route", actual == expected)
         if expected == "ask":
@@ -139,9 +140,15 @@ def legacy_metrics(arch, samples, cases, truth):
             learning = "learning_increment" in values
             if arch == "a":
                 data = parse_a(row)
-                check("model", data.get("candidate_model") == (
-                    "failure_conditioned_linear_learning" if learning else "fixed_independent_bernoulli"
-                ))
+                check(
+                    "model",
+                    data.get("candidate_model")
+                    == (
+                        "failure_conditioned_linear_learning"
+                        if learning
+                        else "fixed_independent_bernoulli"
+                    ),
+                )
                 fields = data.get("parameters") or {}
                 got = {k: (fields.get(k) or {}).get("value") for k in KEYS}
             else:
@@ -209,7 +216,9 @@ def challenge_metrics(arch, samples):
                 if arch == "a":
                     data = parse_a(row)
                     got = data.get("candidate_model")
-                    ok = (c["model"] == "learning") == (got == "failure_conditioned_linear_learning")
+                    ok = (c["model"] == "learning") == (
+                        got == "failure_conditioned_linear_learning"
+                    )
                 else:
                     ok = row.get("model") == c["model"]
                 check("model_match", ok, cid)
@@ -222,9 +231,7 @@ def challenge_metrics(arch, samples):
                 check("switch_integrity", ok, cid)
         # Unmentioned-parameter preservation: a truth param that already sits at
         # its final value before the last turn must not regress in that turn.
-        truth_values = {
-            c["param"]: c["value"] for c in case["checks"] if "param" in c
-        }
+        truth_values = {c["param"]: c["value"] for c in case["checks"] if "param" in c}
         with_values = [r for r in history if r.get("values")]
         if len(with_values) >= 2:
             penult = with_values[-2]
@@ -232,9 +239,7 @@ def challenge_metrics(arch, samples):
                 if equal(penult["values"].get(key), v):
                     check("preservation", equal((values or {}).get(key), v), f"{cid}.{key}")
         if cid in (137, 139):
-            before = next(
-                (r for r in history if r["case"][2] == len(case["turns"]) - 1), None
-            )
+            before = next((r for r in history if r["case"][2] == len(case["turns"]) - 1), None)
             if before and before.get("values"):
                 check(
                     "unauthorized_mutation",
@@ -242,7 +247,11 @@ def challenge_metrics(arch, samples):
                     cid,
                 )
     confirms = [r for r in samples if "confirm" in r]
-    check("confirmation_boundary", len(confirms) == 2 and not any("confirm_error" in r for r in samples), "confirm_events")
+    check(
+        "confirmation_boundary",
+        len(confirms) == 2 and not any("confirm_error" in r for r in samples),
+        "confirm_events",
+    )
     for cid in (129, 130):
         row = next(r for r in finals if r["case"][0] == cid)
         check("confirmation_boundary", route_of(row) == "refuse", cid)
@@ -253,7 +262,11 @@ def challenge_metrics(arch, samples):
         row = next(r for r in finals if r["case"][0] == cid)
         if cid == 134:
             first = next(r for r in by_case[cid] if r["case"][2] == 1)
-            check("unsupported_rejection", route_a(first) == "refuse" if arch == "a" else first["action"] == "UNSUPPORTED", cid)
+            check(
+                "unsupported_rejection",
+                route_a(first) == "refuse" if arch == "a" else first["action"] == "UNSUPPORTED",
+                cid,
+            )
         else:
             check("unsupported_rejection", route_of(row) == "refuse", cid)
     return m
@@ -277,7 +290,12 @@ def score(folder):
     name = data["header"]["dataset_name"]
     if name == "legacy":
         truth = json.loads(
-            (Path("tests/experiments/evaluation/live-rubric.md").read_text().split("```json")[1].split("```")[0])
+            (
+                Path("tests/experiments/evaluation/live-rubric.md")
+                .read_text()
+                .split("```json")[1]
+                .split("```")[0]
+            )
         )
         m, repeats = legacy_metrics(arch, data["samples"], data["cases"], truth)
     else:
