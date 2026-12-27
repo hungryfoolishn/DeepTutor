@@ -207,7 +207,8 @@ def _draft_fallback(
 class UnderstandingPipeline:
     """Session-scoped understanding: text (+draft) → intent → draft update."""
 
-    def __init__(self, drafts: DraftManager, *, use_llm: bool = True) -> None:
+    def __init__(self, drafts: DraftManager, *, use_llm: bool = True, client=None) -> None:
+        self._client = client
         self._drafts = drafts
         self._use_llm = use_llm
 
@@ -216,7 +217,7 @@ class UnderstandingPipeline:
     async def _llm_intent(self, text: str, draft: dict[str, Any] | None) -> dict[str, Any]:
         from deeptutor.services.llm.client import get_llm_client
 
-        client = get_llm_client()
+        client = self._client if self._client is not None else get_llm_client()
         user_prompt = _SYSTEM_PROMPT + "\n\n用户消息：" + text
         if draft:
             spec = draft["spec"]
