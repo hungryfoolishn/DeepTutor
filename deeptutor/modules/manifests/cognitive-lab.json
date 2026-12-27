@@ -6,9 +6,30 @@
   "optional": [],
   "paths": [
     "deeptutor/experiments",
-    "deeptutor/api/routers/experiments.py"
+    "deeptutor/api/routers/experiments.py",
+    "deeptutor/agents/experiment"
   ],
-  "capabilities": {},
+  "capabilities": {
+    "experiment": {
+      "class_path": "deeptutor.agents.experiment.capability:ExperimentCapability",
+      "manifest": {
+        "name": "experiment",
+        "description": "Describe an idea in natural language; the lab builds, clarifies and confirms a formal experiment draft.",
+        "stages": [
+          "understanding",
+          "clarification"
+        ],
+        "tools_used": [],
+        "cli_aliases": [
+          "experiment",
+          "lab"
+        ],
+        "config_defaults": {}
+      },
+      "order": 12,
+      "config_model": "deeptutor.runtime.request_contracts:ExperimentRequestConfig"
+    }
+  },
   "loops": {},
   "tools": {},
   "routes": [

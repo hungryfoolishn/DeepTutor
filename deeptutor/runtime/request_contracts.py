@@ -20,6 +20,10 @@ class AskQuestionsRequestConfig(EmptyConfig):
     pass
 
 
+class ExperimentRequestConfig(EmptyConfig):
+    """Cognitive Lab experiment capability takes no per-turn config (S0.2B)."""
+
+
 class DeepSolveRequestConfig(EmptyConfig):
     pass
 

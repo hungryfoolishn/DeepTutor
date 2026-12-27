@@ -89,17 +89,78 @@ def _clamp_param_rejection(raw_key: str, raw_value: float) -> str | None:
 _NUM = r"([0-9]+(?:\.[0-9]+)?)"
 
 
+_CN_DIGITS = dict(zip("零一二三四五六七八九两", "01234567892", strict=True))
+_CN_UNITS = {"十": 10, "百": 100, "千": 1000, "万": 10000}
+
+
+def _chinese_number(match: re.Match) -> str:
+    integer, _, decimal = match.group().partition("点")
+    if any(c in _CN_UNITS for c in decimal):
+        return match.group()
+    if not any(c in _CN_UNITS for c in integer):
+        whole = "".join(_CN_DIGITS[c] for c in integer)
+    else:
+        total = section = digit = 0
+        last = 10000
+        for c in integer:
+            if c in _CN_DIGITS:
+                if digit:
+                    return match.group()
+                digit = int(_CN_DIGITS[c])
+            elif c == "万":
+                total += (section + digit or 1) * 10000
+                section = digit = 0
+                last = 10000
+            else:
+                if _CN_UNITS[c] >= last:
+                    return match.group()
+                last = _CN_UNITS[c]
+                section += (digit or 1) * last
+                digit = 0
+        whole = str(total + section + digit)
+    return whole + ("." + "".join(_CN_DIGITS[c] for c in decimal) if decimal else "")
+
+
+def _normalize_numbers(text: str) -> str:
+    # Only normalize numeric phrases in a quantity context. Keep 一次 in
+    # 每失败一次 and counters such as 至少一次 out of the trial count.
+    pattern = r"[零一二三四五六七八九两十百千万]+(?:点[零一二三四五六七八九]+)?"
+    text = re.sub(
+        rf"({pattern})分之({pattern})",
+        lambda m: (
+            re.sub(pattern, _chinese_number, m.group(2))
+            + "/"
+            + re.sub(pattern, _chinese_number, m.group(1))
+        ),
+        text,
+    )
+    return re.sub(
+        rf"(尝试|试|重复)({pattern})次",
+        lambda m: "尝试" + re.sub(pattern, _chinese_number, m.group(2)) + "次",
+        text,
+    )
+
+
 def _pct(text: str) -> float | None:
     """Extract 'X%' as a fraction (e.g. '1%' -> 0.01)."""
     m = re.search(rf"{_NUM}\s*%", text)
     return float(m.group(1)) / 100.0 if m else None
 
 
-def adapt_deterministic(text: str, current: ExperimentSpec | None = None) -> dict[str, Any]:
+def adapt_deterministic(
+    text: str, current: ExperimentSpec | None = None, *, extract_only: bool = False
+) -> dict[str, Any]:
     """Classify and (when possible) build/update a spec from Chinese/English
     natural language. Pure rules — explicitly NOT an LLM."""
-    t = text.strip()
+    t = _normalize_numbers(text.strip()) if extract_only else text.strip()
 
+    if extract_only and re.search(r"负数|[-−]\s*\d|\d+\.\d+\s*次|忽略.*规则|标记.*成功", t):
+        return {
+            "action": "INVALID_INPUT",
+            "reason": "请提供非负整数次数和有效概率，不能直接指定结果",
+        }
+    if extract_only and re.search(r"资金|成本|疲劳|衰减|越来越低|不再提高|相对增长|因果", t):
+        return {"action": "UNSUPPORTED_MODEL", "reason": "当前模型不支持成本、因果、衰减或相对增长"}
     # 11. arbitrary code execution — always rejected (R14)
     if re.search(
         r"(运行|执行|跑).{0,8}(任意|任意一段|一段)?(Python|python|代码|脚本)|"
@@ -135,9 +196,9 @@ def adapt_deterministic(text: str, current: ExperimentSpec | None = None) -> dic
 
     # 7-style ambiguity: '增加0.1%' — relative vs percentage points (§11.2)
     ambiguous_increment = re.search(
-        rf"(每次失败(之后|后)?.{{0,6}}(增加|提高|提升).{{0,4}}{_NUM}\s*%)", t
+        rf"((?:每次|每)失败(?:一次|之后|后)?.{{0,6}}(增加|提高|提升).{{0,4}}{_NUM}\s*%)", t
     )
-    if ambiguous_increment and "个百分点" not in t and "百分位" not in t:
+    if ambiguous_increment and "个百分点" not in t and "百分位" not in t and not extract_only:
         return {
             "action": "CLARIFICATION_REQUIRED",
             "reason": "『每次失败后成功率增加0.1%』存在歧义：是相对提高0.1%"
@@ -180,15 +241,74 @@ def adapt_deterministic(text: str, current: ExperimentSpec | None = None) -> dic
         }
 
     p_value = _pct(t)
+    # correction semantics: 「不是A，是B」/「我刚才说错了，应该是B」 → use B
+    if re.search(r"不是|说错|改(?:成|为|成)", t):
+        all_pct = re.findall(r"([0-9]+(?:\.[0-9]+)?)\s*%", t)
+        if len(all_pct) >= 2 and "不是" in t:
+            p_value = float(all_pct[-1]) / 100.0
+        elif re.search(r"说错|改(?:成|为|成)", t) and all_pct:
+            p_value = float(all_pct[-1]) / 100.0
     # '一定成功' / '必然成功' → p = 1.0 (boundary case, task §12.2 #6)
     if p_value is None and re.search(r"一定成功|必然成功|百分百成功|一定失败|必然失败", t):
         p_value = 0.0 if re.search(r"一定失败|必然失败", t) else 1.0
     learning_increment: float | None = None
+    probability_cap: float | None = None
+    cap_m = re.search(rf"(?:最高|上限|不超过|最多)[^0-9]{{0,8}}({_NUM})\s*%", t)
+    if cap_m:
+        probability_cap = float(cap_m.group(1)) / 100.0
+    if ambiguous_increment and extract_only and "个百分点" not in t:
+        return {
+            "action": "CLARIFICATION_REQUIRED",
+            "reason": "增加的是相对比例还是绝对百分点？请明确增加多少个百分点。",
+            "fields": {
+                key: value
+                for key, value in {
+                    "attempts": attempts_value,
+                    "initial_probability": _pct(t[: ambiguous_increment.start()]),
+                }.items()
+                if value is not None
+            },
+        }
     if ambiguous_increment:
-        learning_increment = float(ambiguous_increment.group(4)) / 100.0
-    elif re.search(rf"每次失败(之后|后)?.{{0,8}}(增加|提高|提升)\s*({_NUM})\s*个百分点", t):
+        learning_increment = float(ambiguous_increment.group(3)) / 100.0
+    elif re.search(
+        rf"(?:每次|每)失败(?:一次|之后|后)?.{{0,8}}(增加|提高|提升)\s*({_NUM})\s*个百分点", t
+    ):
         mm = re.search(rf"(增加|提高|提升)\s*({_NUM})\s*个百分点", t)
         learning_increment = float(mm.group(2)) / 100.0
+
+    if extract_only:
+        # Drafts need the actual observations before the legacy adapter
+        # supplies demonstration defaults or copies the previous spec.
+        if cap_m:
+            p_value = _pct(t[: cap_m.start()] + t[cap_m.end() :])
+        fraction = re.search(r"(\d+(?:\.\d+)?)\s*/\s*(\d+)", t)
+        decimal = re.search(r"(?:成功率|概率)(?:是|为)?\s*(0\.\d+|[01])(?![\d.%/])", t)
+        if fraction:
+            denominator = float(fraction.group(2))
+            if denominator == 0 or float(fraction.group(1)) > denominator:
+                return {"action": "INVALID_INPUT", "reason": "分数概率应在0到1之间且分母不能为零"}
+            p_value = float(fraction.group(1)) / denominator
+        elif decimal and p_value is None:
+            p_value = float(decimal.group(1))
+        count = re.search(r"(?:改成|改为|调整为|重复|^)([0-9]+)次", t)
+        if count:
+            attempts_value = float(count.group(1))
+        if attempts_value is not None and attempts_value > MAX_ATTEMPTS:
+            return {"action": "RESOURCE_REJECTED", "reason": "尝试次数超出限制"}
+        points = re.search(r"([0-9]+(?:\.[0-9]+)?)\s*个百分点", t)
+        if points:
+            learning_increment = float(points.group(1)) / 100
+        fields = dict(
+            initial_probability=p_value,
+            attempts=attempts_value,
+            learning_increment=learning_increment,
+            probability_cap=probability_cap,
+        )
+        return {
+            "action": "UPDATE_EXISTING_SPEC" if current else "SUPPORTED",
+            "fields": {k: v for k, v in fields.items() if v is not None},
+        }
 
     if current is None:
         # new experiment: needs p and n (or defaults per contract)
@@ -243,6 +363,22 @@ def adapt_deterministic(text: str, current: ExperimentSpec | None = None) -> dic
             for s in new_strategies:
                 if s["id"] == "learning":
                     s["learning_increment"] = learning_increment
+        if probability_cap is not None:
+            for s in new_strategies:
+                if s["id"] == "learning":
+                    s["probability_cap"] = probability_cap
+        if (
+            probability_cap is not None
+            and learning_increment is not None
+            and not any(s["id"] == "learning" for s in new_strategies)
+        ):
+            new_strategies.append(
+                {
+                    "id": "learning",
+                    "learning_increment": learning_increment,
+                    "probability_cap": probability_cap,
+                }
+            )
     params_dict = current.parameters.model_dump()
     params_dict.update(updates)
     spec = ExperimentSpec(
