@@ -13,6 +13,7 @@ from .drafts import StaleDraftRevision
 from .semantic import (
     PROMPT,
     SWITCH,
+    Edit,
     Proposal,
     as_spec,
     deterministic,
@@ -144,7 +145,7 @@ class SemanticSession:
             proposal = Proposal.model_validate_json(raw)
         else:
             proposal = deterministic(text, base)
-        observations(text, base)
+        evidence, amb = observations(text, base)
         actions = requested(text)
         if re.search("恢复|引用|使用上|撤销|撤回|复制", text):
             base = self.restore(session, base, text)
@@ -154,6 +155,16 @@ class SemanticSession:
                 proposal = proposal.model_copy(update={"hypothesis": base["hypothesis"]})
         elif re.search("刚才|上一个版本", text):
             raise ValueError("REFERENCE_REQUIRED")
+        if proposal.goal in ("chat", "request") and not proposal.edits and not base and evidence:
+            # Under-proposed setup: the adapter verified these parameters from
+            # the user's own text, so establishment proceeds from evidence even
+            # though the model classified the turn as chat or a bare request.
+            proposal = proposal.model_copy(
+                update={
+                    "goal": "new",
+                    "edits": [Edit(op="SET", parameter=k, value=v) for k, v in evidence.items()],
+                }
+            )
         if proposal.goal == "request" and not proposal.edits and not actions:
             raise ValueError("NO_CHANGE")
         fresh = not base or base.get("status") == "CONFIRMED" or re.search(SWITCH, text)

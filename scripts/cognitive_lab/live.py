@@ -191,7 +191,30 @@ async def run(folder, prior_log=None, limits=LIMITS, dataset="legacy", only=()):
                                 )
                             current = manager.latest_session_draft(session)
                             if current:
-                                manager.confirm(current["draft_id"], session, current["revision"])
+                                try:
+                                    closed = manager.confirm(
+                                        current["draft_id"], session, current["revision"]
+                                    )
+                                except Exception as exc:  # recorded verbatim, never absorbed
+                                    client.log(
+                                        dict(
+                                            case=[row["id"], rep, i],
+                                            confirm_error=f"{type(exc).__name__}: {exc}",
+                                        )
+                                    )
+                                else:
+                                    client.log(
+                                        dict(
+                                            case=[row["id"], rep, i],
+                                            confirm=dict(
+                                                version_number=closed["version"]["version_number"],
+                                                status="CONFIRMED",
+                                                version_id=closed["version"]["id"],
+                                            ),
+                                        )
+                                    )
+                            else:
+                                client.log(dict(case=[row["id"], rep, i], confirm_error="no_draft"))
                             continue
                         prefix = tuple(turns[: i + 1])
                         final = i == len(turns) - 1
