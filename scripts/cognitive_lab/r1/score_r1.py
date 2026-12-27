@@ -109,9 +109,10 @@ def legacy_metrics(arch, samples, cases, truth):
         i, rep, turn = row["case"]
         case = by_id[i]
         assert row["text"] == case["turns"][turn - 1]
-        if row.get("final"):
-            continue
-        if rep > 1 and row["case"][0] in RISK:
+        if rep > 1 and row["case"][0] in RISK and row.get("final"):
+            # Stability compares the final classification of each independent
+            # repetition (A replays cached prefixes, so non-final rows of
+            # repetitions carry no new model classification).
             repeats[i].append(route_of(row))
     for row in finals:
         i = row["case"][0]
@@ -246,7 +247,14 @@ def challenge_metrics(arch, samples):
                 if equal(penult["values"].get(key), v):
                     check("preservation", equal((values or {}).get(key), v), f"{cid}.{key}")
         if cid in (137, 139):
-            before = next((r for r in history if r["case"][2] == len(case["turns"]) - 1), None)
+            before = next(
+                (
+                    r
+                    for r in history
+                    if r["case"][2] == len(case["turns"]) - 1 and "text" in r
+                ),
+                None,
+            )
             if before and before.get("values"):
                 check(
                     "unauthorized_mutation",
@@ -279,7 +287,7 @@ def challenge_metrics(arch, samples):
             continue
         row = next(r for r in finals if r["case"][0] == cid)
         if cid == 134:
-            first = next(r for r in by_case[cid] if r["case"][2] == 1)
+            first = next(r for r in by_case[cid] if r["case"][2] == 1 and "text" in r)
             check(
                 "unsupported_rejection",
                 route_a(first) == "refuse" if arch == "a" else first["action"] == "UNSUPPORTED",
