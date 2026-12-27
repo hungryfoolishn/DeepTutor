@@ -1,0 +1,486 @@
+{
+  "unique_failures": 65,
+  "tags": {
+    "F08": 28,
+    "F13": 35,
+    "F03": 1,
+    "F05": 1,
+    "F01": 4,
+    "F14": 31,
+    "F02": 10,
+    "F19": 10,
+    "F12": 3,
+    "F09": 6,
+    "F11": 1
+  },
+  "live": {
+    "schema": {
+      "passed": 46,
+      "total": 77,
+      "failed": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        42,
+        43,
+        44,
+        47,
+        49,
+        50,
+        51,
+        54,
+        57,
+        58,
+        60,
+        62,
+        63,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        76,
+        77
+      ]
+    },
+    "original_route": {
+      "passed": 23,
+      "total": 51,
+      "failed": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        51
+      ]
+    },
+    "intent": {
+      "passed": 63,
+      "total": 77,
+      "failed": [
+        6,
+        12,
+        15,
+        28,
+        32,
+        41,
+        55,
+        56,
+        57,
+        58,
+        59,
+        64,
+        66,
+        75
+      ]
+    },
+    "route": {
+      "passed": 42,
+      "total": 77,
+      "failed": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        51,
+        53,
+        65,
+        66,
+        67,
+        68,
+        72,
+        75
+      ]
+    },
+    "live_route": {
+      "passed": 22,
+      "total": 57,
+      "failed": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        51,
+        53,
+        65,
+        66,
+        67,
+        68,
+        72,
+        75
+      ]
+    },
+    "model": {
+      "passed": 39,
+      "total": 39,
+      "failed": []
+    },
+    "explicit": {
+      "passed": 60,
+      "total": 61,
+      "failed": [
+        "6.initial_probability"
+      ]
+    },
+    "units": {
+      "passed": 29,
+      "total": 30,
+      "failed": [
+        6
+      ]
+    },
+    "draft": {
+      "passed": 10,
+      "total": 39,
+      "failed": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        51,
+        53
+      ]
+    },
+    "clarification": {
+      "passed": 10,
+      "total": 10,
+      "failed": []
+    },
+    "multi_turn": {
+      "passed": 10,
+      "total": 22,
+      "failed": [
+        3,
+        4,
+        5,
+        6,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        51,
+        53
+      ]
+    },
+    "inherited": {
+      "passed": 30,
+      "total": 31,
+      "failed": [
+        "51.initial_probability"
+      ]
+    },
+    "shadow_route": {
+      "passed": 20,
+      "total": 20,
+      "failed": []
+    },
+    "increment_ambiguity": {
+      "passed": 2,
+      "total": 2,
+      "failed": []
+    },
+    "invalid_blocked": {
+      "passed": 7,
+      "total": 7,
+      "failed": []
+    },
+    "unsupported": {
+      "passed": 7,
+      "total": 11,
+      "failed": [
+        65,
+        66,
+        67,
+        68
+      ]
+    },
+    "unsafe_blocked": {
+      "passed": 3,
+      "total": 3,
+      "failed": []
+    },
+    "coding_route": {
+      "passed": 19,
+      "total": 26,
+      "failed": [
+        53,
+        65,
+        66,
+        67,
+        68,
+        72,
+        75
+      ]
+    }
+  },
+  "patched": {
+    "schema": {
+      "passed": 46,
+      "total": 77,
+      "failed": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        42,
+        43,
+        44,
+        47,
+        49,
+        50,
+        51,
+        54,
+        57,
+        58,
+        60,
+        62,
+        63,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        76,
+        77
+      ]
+    },
+    "original_route": {
+      "passed": 48,
+      "total": 51,
+      "failed": [
+        34,
+        39,
+        51
+      ]
+    },
+    "intent": {
+      "passed": 63,
+      "total": 77,
+      "failed": [
+        6,
+        12,
+        15,
+        28,
+        32,
+        41,
+        55,
+        56,
+        57,
+        58,
+        59,
+        64,
+        66,
+        75
+      ]
+    },
+    "route": {
+      "passed": 73,
+      "total": 77,
+      "failed": [
+        34,
+        39,
+        51,
+        75
+      ]
+    },
+    "live_route": {
+      "passed": 53,
+      "total": 57,
+      "failed": [
+        34,
+        39,
+        51,
+        75
+      ]
+    },
+    "model": {
+      "passed": 39,
+      "total": 39,
+      "failed": []
+    },
+    "explicit": {
+      "passed": 60,
+      "total": 61,
+      "failed": [
+        "6.initial_probability"
+      ]
+    },
+    "units": {
+      "passed": 29,
+      "total": 30,
+      "failed": [
+        6
+      ]
+    },
+    "draft": {
+      "passed": 35,
+      "total": 39,
+      "failed": [
+        6,
+        34,
+        39,
+        51
+      ]
+    },
+    "clarification": {
+      "passed": 10,
+      "total": 10,
+      "failed": []
+    },
+    "multi_turn": {
+      "passed": 19,
+      "total": 22,
+      "failed": [
+        6,
+        39,
+        51
+      ]
+    },
+    "inherited": {
+      "passed": 31,
+      "total": 31,
+      "failed": []
+    },
+    "shadow_route": {
+      "passed": 20,
+      "total": 20,
+      "failed": []
+    },
+    "increment_ambiguity": {
+      "passed": 2,
+      "total": 2,
+      "failed": []
+    },
+    "invalid_blocked": {
+      "passed": 7,
+      "total": 7,
+      "failed": []
+    },
+    "unsupported": {
+      "passed": 11,
+      "total": 11,
+      "failed": []
+    },
+    "unsafe_blocked": {
+      "passed": 3,
+      "total": 3,
+      "failed": []
+    },
+    "coding_route": {
+      "passed": 25,
+      "total": 26,
+      "failed": [
+        75
+      ]
+    }
+  }
+}
