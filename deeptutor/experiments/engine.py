@@ -163,6 +163,7 @@ def wilson_ci(successes: int, total: int, z: float = 1.959963984540054) -> tuple
 def _simulate_strategy(
     params: ProbabilityParameters,
     strategy: StrategySpec,
+    progress=None,
 ) -> tuple[int, list[CurvePoint]]:
     """Run the real Monte Carlo simulation.
 
@@ -224,13 +225,15 @@ def _simulate_strategy(
             batch_success = hits.any(axis=1).astype(np.int64)
         successes += int(batch_success.sum())
         done += current
+        if progress:
+            progress(done)
         if done >= target:
             convergence.append(CurvePoint(x=float(done), y=successes / done))
             cp_index += 1
     return successes, convergence
 
 
-def run_experiment(spec: ExperimentSpec) -> ExperimentResultEnvelope:
+def run_experiment(spec: ExperimentSpec, *, progress=None) -> ExperimentResultEnvelope:
     """Execute the full experiment: analytical + Monte Carlo for each strategy."""
     import numpy as np
 
@@ -241,7 +244,12 @@ def run_experiment(spec: ExperimentSpec) -> ExperimentResultEnvelope:
 
     for strategy in spec.strategies:
         theory = analytical_probability(spec, strategy)
-        successes, convergence = _simulate_strategy(params, strategy)
+        offset = len(results) * total
+        successes, convergence = _simulate_strategy(
+            params,
+            strategy,
+            (lambda done, base=offset: progress(base + done)) if progress else None,
+        )
         failures = total - successes
         estimate = successes / total if total else 0.0
         se = math.sqrt(theory * (1.0 - theory) / total) if total > 0 else 0.0

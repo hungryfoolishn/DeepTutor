@@ -188,7 +188,9 @@ class ExperimentService:
 
     # -- runs ----------------------------------------------------------------
 
-    def create_run(self, version_id: str, idempotency_key: str | None = None) -> dict[str, Any]:
+    def create_run(
+        self, version_id: str, idempotency_key: str | None = None, *, queued: bool = False
+    ) -> dict[str, Any]:
         spec = self.load_spec(version_id)
         self.check_admission(spec)
         return self._store.create_run(
@@ -198,6 +200,7 @@ class ExperimentService:
             engine_version=engine.ENGINE_VERSION,
             idempotency_key=idempotency_key,
             payload_digest=spec.spec_digest(),
+            queued_units=spec.parameters.simulations * len(spec.strategies) if queued else 0,
         )
 
     def check_admission(
@@ -206,7 +209,14 @@ class ExperimentService:
         """Server-side resource admission (A06, R09). The LLM cannot raise
         these limits; violations are rejected before any run is created."""
         params = spec.parameters
-        work_units = params.attempts * params.simulations
+        work_units = params.attempts * params.simulations * len(spec.strategies)
+        if (
+            min(10_000_000, params.attempts * min(params.simulations, 50_000)) * 9
+            > budget.max_memory_bytes
+        ):
+            raise ExperimentError(
+                ExperimentErrorCode.RESOURCE_REJECTED, "draw matrix exceeds memory budget"
+            )
         if params.attempts > budget.max_attempts:
             raise ExperimentError(
                 ExperimentErrorCode.RESOURCE_REJECTED,
@@ -250,8 +260,11 @@ class ExperimentService:
                     existing["digest"],
                     True,
                 )
+            raise ExperimentError(ExperimentErrorCode.RUN_CONFLICT, "run already submitted")
+        if not self._store.mark_running(run["id"]):
+            self._store.fail_run(run["id"], "concurrency limit")
+            raise ExperimentError(ExperimentErrorCode.RESOURCE_REJECTED, "concurrency limit")
         try:
-            self._store.mark_running(run["id"])
             envelope = engine.run_experiment(spec)
             digest = self._store.complete_run(run["id"], envelope)
             return RunOutcome(

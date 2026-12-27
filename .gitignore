@@ -306,3 +306,8 @@ dmypy.json
 # S0.1 cognitive lab dev environment (not part of upstream)
 .venv-s01/
 .s01-home/
+
+# Isolated Cognitive Lab development environment
+.venv-s02/
+.s02-home/
+.s02-test-home/

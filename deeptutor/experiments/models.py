@@ -191,6 +191,13 @@ class ExecutionBudget:
 
 DEFAULT_BUDGET = ExecutionBudget()
 
+# Canonical system-default configuration values (B06): simulations/seed are
+# transparent cost defaults; scientific parameters are NOT defaultled here.
+SYSTEM_DEFAULTS = {
+    "simulations": 100000,
+    "seed": 42,
+}
+
 
 class CurvePoint(BaseModel):
     model_config = ConfigDict(extra="forbid")

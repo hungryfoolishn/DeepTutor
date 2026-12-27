@@ -147,7 +147,7 @@ class ExperimentStore:
             db_path = Path(get_path_service().get_user_root()) / "experiments" / "experiments.db"
         path = Path(db_path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
         self._conn = sqlite3.connect(str(path), check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._conn.execute("PRAGMA journal_mode=WAL")
@@ -160,8 +160,11 @@ class ExperimentStore:
         """Non-destructive additive migration for pre-S0.2 databases
         (S0.1 → S0.2). New columns get backward-compatible defaults; existing
         rows and results are never rewritten. Idempotent on re-run."""
+        self._conn.execute("BEGIN IMMEDIATE")
         existing = {r[1] for r in self._conn.execute("PRAGMA table_info(experiment_runs)")}
         additions = {
+            "completed_units": "INTEGER DEFAULT 0",
+            "total_units": "INTEGER DEFAULT 0",
             "payload_digest": "TEXT NOT NULL DEFAULT ''",
             "worker_id": "TEXT",
             "claim_token": "TEXT",
@@ -172,6 +175,20 @@ class ExperimentStore:
         for column, ddl in additions.items():
             if column not in existing:
                 self._conn.execute(f"ALTER TABLE experiment_runs ADD COLUMN {column} {ddl}")
+        self._conn.executescript("""
+        CREATE TABLE IF NOT EXISTS experiment_events(
+          event_id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT NOT NULL,
+          sequence INTEGER NOT NULL, event_type TEXT NOT NULL, created_at TEXT NOT NULL,
+          completed_units INTEGER, total_units INTEGER, UNIQUE(run_id,sequence));
+        CREATE TRIGGER IF NOT EXISTS experiment_events_update AFTER UPDATE OF status,completed_units ON experiment_runs
+        WHEN NEW.status != OLD.status OR NEW.completed_units > OLD.completed_units
+        BEGIN
+          INSERT INTO experiment_events(run_id,sequence,event_type,created_at,completed_units,total_units)
+          VALUES(NEW.id,(SELECT COALESCE(MAX(sequence),0)+1 FROM experiment_events WHERE run_id=NEW.id),
+          CASE WHEN OLD.status=NEW.status THEN 'PROGRESS' ELSE NEW.status END,
+          strftime('%Y-%m-%dT%H:%M:%fZ','now'),NEW.completed_units,NEW.total_units);
+        END;
+        """)
         self._conn.commit()
 
     def close(self) -> None:
@@ -180,7 +197,7 @@ class ExperimentStore:
     # -- experiments --------------------------------------------------------
 
     def create_experiment(
-        self, title: str, experiment_type: str, owner_id: str = "local"
+        self, title: str, experiment_type: str, owner_id: str = "local", *, commit: bool = True
     ) -> dict[str, Any]:
         row = {
             "id": f"exp_{uuid.uuid4().hex[:12]}",
@@ -195,7 +212,8 @@ class ExperimentStore:
                 "VALUES (:id, :owner_id, :title, :experiment_type, :created_at)",
                 row,
             )
-            self._conn.commit()
+            if commit:
+                self._conn.commit()
         return row
 
     def get_experiment(self, experiment_id: str) -> dict[str, Any] | None:
@@ -223,6 +241,8 @@ class ExperimentStore:
         experiment_id: str,
         spec: ExperimentSpec,
         parent_version_id: str | None = None,
+        *,
+        commit: bool = True,
     ) -> dict[str, Any]:
         """Freeze a new immutable version. Reused specs (same digest as the
         latest version) return that version instead of duplicating it."""
@@ -259,7 +279,8 @@ class ExperimentStore:
                 " :spec_digest, :created_at)",
                 row,
             )
-            self._conn.commit()
+            if commit:
+                self._conn.commit()
         row["reused"] = False
         return row
 
@@ -298,6 +319,7 @@ class ExperimentStore:
         engine_version: str,
         idempotency_key: str | None = None,
         payload_digest: str = "",
+        queued_units: int = 0,
     ) -> dict[str, Any]:
         """Create a CREATED run.
 
@@ -306,6 +328,28 @@ class ExperimentStore:
         - Same key + different version (different payload) → explicit
           RUN_CONFLICT; never reuse a result computed from other parameters.
         """
+        with self._lock, self._conn:
+            self._conn.execute("BEGIN IMMEDIATE")
+            return self._insert_run(
+                version_id,
+                seed,
+                engine_name,
+                engine_version,
+                idempotency_key,
+                payload_digest,
+                queued_units,
+            )
+
+    def _insert_run(
+        self,
+        version_id,
+        seed,
+        engine_name,
+        engine_version,
+        idempotency_key,
+        payload_digest,
+        queued_units,
+    ):
         if idempotency_key:
             existing = self._conn.execute(
                 "SELECT * FROM experiment_runs WHERE experiment_version_id = ? "
@@ -345,7 +389,24 @@ class ExperimentStore:
                 ":engine_version, :idempotency_key, :payload_digest)",
                 row,
             )
-            self._conn.commit()
+
+        if queued_units:
+            from deeptutor.experiments.models import DEFAULT_BUDGET
+
+            if (
+                self._conn.execute(
+                    "SELECT COUNT(*) FROM experiment_runs WHERE status='QUEUED'"
+                ).fetchone()[0]
+                >= DEFAULT_BUDGET.max_pending_runs
+            ):
+                raise RunStateError("queue full")
+            self._conn.execute(
+                "UPDATE experiment_runs SET status='QUEUED',total_units=?, execution_backend='trusted_engine_worker' WHERE id=?",
+                (queued_units, row["id"]),
+            )
+            row.update(
+                status="QUEUED", total_units=queued_units, execution_backend="trusted_engine_worker"
+            )
         row["reused"] = False
         return row
 
@@ -379,42 +440,49 @@ class ExperimentStore:
             for key, value in (extra or {}).items():
                 assignments.append(f"{key} = ?")
                 params.append(value)
-            params.append(run_id)
-            self._conn.execute(
-                f"UPDATE experiment_runs SET {', '.join(assignments)} WHERE id = ?",
+            params.extend([run_id, current.value])
+            changed = self._conn.execute(
+                f"UPDATE experiment_runs SET {', '.join(assignments)} WHERE id = ? AND status=?",
                 params,
             )
             self._conn.commit()
-        return True
+        return bool(changed.rowcount)
 
     def mark_running(self, run_id: str) -> bool:
-        return self.transition(
-            run_id,
-            RunStatus.RUNNING,
-            (RunStatus.CREATED, RunStatus.QUEUED),
-        )
+        from deeptutor.experiments.models import DEFAULT_BUDGET
 
-    def complete_run(self, run_id: str, envelope: ExperimentResultEnvelope) -> str:
+        with self._lock, self._conn:
+            return bool(
+                self._conn.execute(
+                    """UPDATE experiment_runs SET status='RUNNING',started_at=?
+               WHERE id=? AND status IN ('CREATED','QUEUED') AND execution_backend='trusted_engine_inprocess'
+               AND (SELECT count(*) FROM experiment_runs WHERE status IN ('RUNNING','CANCEL_REQUESTED')) < ?""",
+                    (_utcnow(), run_id, DEFAULT_BUDGET.max_concurrent_runs),
+                ).rowcount
+            )
+
+    def complete_run(
+        self, run_id: str, envelope: ExperimentResultEnvelope, *, token: str | None = None
+    ) -> str:
         """Atomically: result insert + run SUCCEEDED (one transaction).
 
-        Guards (R21): only a RUNNING/QUEUED/CREATED run may succeed; a
+        Guards (R21): only an owned RUNNING run may succeed; a
         cancelled/failed run never receives a result; a second completion
         attempt is rejected instead of producing a second formal result."""
         result_json = envelope.model_dump_json()
         digest = _digest_result(envelope)
         now = _utcnow()
-        with self._lock:
+        from deeptutor.experiments.models import DEFAULT_BUDGET
+
+        if len(result_json.encode()) > DEFAULT_BUDGET.max_output_bytes:
+            raise RunStateError("output limit exceeded")
+        with self._lock, self._conn:
+            self._conn.execute("BEGIN IMMEDIATE")
             row = self._conn.execute(
-                "SELECT status FROM experiment_runs WHERE id = ?", (run_id,)
+                "SELECT status,claim_token FROM experiment_runs WHERE id=?", (run_id,)
             ).fetchone()
-            if not row:
-                raise RunStateError(f"unknown run {run_id}")
-            current = RunStatus(row["status"])
-            if current.is_terminal():
-                raise RunStateError(
-                    f"run {run_id} already terminal ({current.value}); "
-                    "no second formal result may be committed"
-                )
+            if not row or row["status"] != "RUNNING" or row["claim_token"] != token:
+                raise RunStateError("run not owned or no longer running")
             try:
                 self._conn.execute(
                     "INSERT INTO experiment_results (id, run_id, result_json, "
@@ -433,12 +501,12 @@ class ExperimentStore:
         return digest
 
     def fail_run(self, run_id: str, error: str, status: RunStatus = RunStatus.FAILED) -> None:
-        with self._lock:
-            self._conn.execute(
-                "UPDATE experiment_runs SET status = ?, error = ?, completed_at = ? WHERE id = ?",
-                (status.value, error[:2000], _utcnow(), run_id),
-            )
-            self._conn.commit()
+        self.transition(
+            run_id,
+            status,
+            (RunStatus.CREATED, RunStatus.RUNNING, RunStatus.QUEUED),
+            error=error[:2000],
+        )
 
     def get_run(self, run_id: str) -> dict[str, Any] | None:
         with self._lock:
@@ -469,7 +537,7 @@ class ExperimentStore:
             cur = self._conn.execute(
                 "UPDATE experiment_runs SET status = ?, "
                 "error = 'interrupted by service restart', completed_at = ? "
-                "WHERE status IN ('CREATED','QUEUED','RUNNING','CANCEL_REQUESTED')",
+                "WHERE status IN ('CREATED','RUNNING') AND worker_id IS NULL",
                 (RunStatus.FAILED.value, _utcnow()),
             )
             self._conn.commit()
