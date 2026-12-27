@@ -311,3 +311,4 @@ dmypy.json
 .venv-s02/
 .s02-home/
 .s02-test-home/
+.r1-eval-home/
