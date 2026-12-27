@@ -22,7 +22,7 @@ concurrency: 1
 retries: 0
 budget_configuration:
   total_authorized: [600, 1000000, 360000]   # requests / input tokens / output tokens
-  preflight_spent: [168, 51034, 15146]       # 六批预检 + 1 次连通性探测 + 1 次中止批次
+  preflight_spent: [168, 79188, 19694]       # 六批预检 + 1 次连通性探测 + 1 次中止批次(逐批见 preflight/ 账本)
 environment_id: DeepTutor-s02b-r1 worktree @2d8dbc96b, python 3.12, DEEPTUTOR_HOME=.r1-eval-home(0700, 不含密钥入库)
 ```
 
