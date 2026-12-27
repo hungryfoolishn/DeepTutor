@@ -308,6 +308,17 @@ class UnderstandingPipeline:
                         "probability_cap",
                     }:
                         continue
+                    # Missing JSON values are absent observations, never zero.
+                    if entry is None or entry.get("value") is None:
+                        continue
+                    # A fully populated response template can contain proposed
+                    # learning defaults even for a fixed Bernoulli experiment.
+                    if (
+                        key in ("learning_increment", "probability_cap")
+                        and data.get("candidate_model") == "fixed_independent_bernoulli"
+                        and key not in fields
+                    ):
+                        continue
                     if entry.get("source") == "CONTEXT_INHERITED" and key not in fields:
                         continue
                     value = float(entry["value"])
