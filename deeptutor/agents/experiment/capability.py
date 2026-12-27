@@ -36,8 +36,27 @@ class ExperimentCapability(TurnCapability):
             await stream.progress("正在理解你的实验想法…", source=self.name, stage="understanding")
             from deeptutor.experiments.drafts import DraftManager
             from deeptutor.experiments.nl_pipeline import UnderstandingPipeline
+            from deeptutor.experiments.semantic_session import SemanticSession, enabled, key
             from deeptutor.experiments.store import get_experiment_store
 
+            if enabled():
+                if not context.session_id:
+                    raise ValueError("missing session")
+                manager = SemanticSession(get_experiment_store())
+                revision = manager.read(session_id).get("revision", 0)
+                try:
+                    outcome = await manager.message(
+                        session_id,
+                        user_message,
+                        getattr(context, "turn_id", None) or key(),
+                        revision,
+                        True,
+                    )
+                    outcome["agent_output"] = outcome.get("message") or "请检查草稿"
+                except ValueError:
+                    outcome = {"action": "REJECTED", "agent_output": "无法验证本轮建议，未执行。"}
+                await emit_capability_result(stream, outcome, source=self.name, usage=usage)
+                return
             drafts = DraftManager(get_experiment_store())
             pipeline = UnderstandingPipeline(drafts)
             outcome = await pipeline.handle_message(session_id, user_message)

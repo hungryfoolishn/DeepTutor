@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 
 from deeptutor.experiments.models import ExperimentErrorCode, ExperimentSpec
 from deeptutor.experiments.nl_adapter import adapt_deterministic, adapt_llm_async
+from deeptutor.experiments.semantic_session import SemanticSession, enabled, view
 from deeptutor.experiments.service import ExperimentError, get_experiment_service
 
 router = APIRouter()
@@ -286,6 +287,7 @@ class DraftMessageRequest(BaseModel):
     use_llm: bool = False
     session_id: str = Field(min_length=1, max_length=128)
     expect_revision: int | None = None
+    request_id: str | None = Field(default=None, min_length=1, max_length=128)
 
 
 class DraftConfirmRequest(BaseModel):
@@ -300,6 +302,31 @@ async def draft_message(payload: DraftMessageRequest) -> dict[str, Any]:
     from deeptutor.experiments.nl_pipeline import UnderstandingPipeline
     from deeptutor.experiments.store import get_experiment_store
 
+    if enabled():
+        manager = SemanticSession(get_experiment_store())
+        try:
+            return await manager.message(
+                payload.session_id,
+                payload.text,
+                payload.request_id,
+                payload.expect_revision,
+                payload.use_llm,
+            )
+        except StaleDraftRevision as exc:
+            raise HTTPException(409, "STALE_PROPOSAL") from exc
+        except ValueError as exc:
+            feedback = {
+                "REFERENCE_REQUIRED": "请指定本会话内唯一的已确认版本，例如 V1。",
+                "STALE_CLARIFICATION": "澄清已失效，请重新说明。",
+                "NO_CHANGE": "请说明想修改的参数。",
+                "INVALID_INPUT": "参数超出范围，请核对数值和单位。",
+                "RESOURCE_REJECTED": "计算量超过当前预算。",
+                "UNAUTHORIZED": "无法执行此操作。请使用正式确认和运行流程。",
+                "UNSUPPORTED_MODEL": "当前仅支持独立重复尝试和失败后的固定百分点增长。",
+            }
+            raise HTTPException(
+                422, feedback.get(str(exc), "无法验证本轮建议，未修改草稿。")
+            ) from exc
     drafts = DraftManager(get_experiment_store())
     current = drafts.latest_session_draft(payload.session_id)
     if payload.expect_revision is not None and payload.expect_revision != (
@@ -339,6 +366,14 @@ def list_drafts(session_id: str) -> dict[str, Any]:
     from deeptutor.experiments.drafts import DraftManager
     from deeptutor.experiments.store import get_experiment_store
 
+    if enabled():
+        state = SemanticSession(get_experiment_store()).read(session_id)
+        active = view(state)
+        return {
+            "semantic": True,
+            "revision": state.get("revision", 0),
+            "drafts": [active] if active and not state["confirmed"] else [],
+        }
     drafts = DraftManager(get_experiment_store())
     rows = drafts.list_drafts(session_id)
     return {
@@ -361,6 +396,11 @@ def get_draft(draft_id: str, session_id: str) -> dict[str, Any]:
     from deeptutor.experiments.drafts import DraftManager
     from deeptutor.experiments.store import get_experiment_store
 
+    if enabled():
+        state = SemanticSession(get_experiment_store()).read(session_id)
+        if state.get("draft_id") != draft_id or not view(state):
+            raise HTTPException(404, "未找到草稿")
+        return view(state)
     draft = DraftManager(get_experiment_store()).get_draft(draft_id)
     if not draft or draft["session_id"] != session_id:
         raise HTTPException(
@@ -383,6 +423,10 @@ def confirm_draft(draft_id: str, payload: DraftConfirmRequest) -> dict[str, Any]
     from deeptutor.experiments.store import get_experiment_store
 
     try:
+        if enabled():
+            return SemanticSession(get_experiment_store()).close(
+                payload.session_id, draft_id, payload.expect_revision, True
+            )
         return DraftManager(get_experiment_store()).confirm(
             draft_id, payload.session_id, payload.expect_revision
         )
@@ -402,6 +446,15 @@ def cancel_draft(draft_id: str, payload: DraftConfirmRequest) -> dict[str, Any]:
     )
     from deeptutor.experiments.store import get_experiment_store
 
+    if enabled():
+        try:
+            return SemanticSession(get_experiment_store()).close(
+                payload.session_id, draft_id, payload.expect_revision, False
+            )
+        except KeyError as exc:
+            raise HTTPException(404, "未找到草稿") from exc
+        except StaleDraftRevision as exc:
+            raise HTTPException(409, "STALE_PROPOSAL") from exc
     manager = DraftManager(get_experiment_store())
     draft = manager.get_draft(draft_id)
     if not draft or draft["session_id"] != payload.session_id:
@@ -435,6 +488,8 @@ def fork_draft(payload: DraftForkRequest) -> dict[str, Any]:
     from deeptutor.experiments.drafts import DraftManager
 
     service = get_experiment_service()
+    if enabled():
+        raise HTTPException(409, "请在对话中明确指定本会话内的版本号")
     manager = DraftManager(service._store)
     if manager.latest_session_draft(payload.session_id):
         raise HTTPException(409, "请先确认或取消当前草稿")
