@@ -1,0 +1,15 @@
+{
+  "CREATE_EXPERIMENT": "domain",
+  "UPDATE_DRAFT": "domain",
+  "FORK_VERSION": "domain",
+  "COMPARE_STRATEGIES": "research",
+  "COMPARE_VERSIONS": "research",
+  "PROPOSE_HYPOTHESIS": "research",
+  "EXPLAIN_RESULT": "command",
+  "REVIEW_ASSUMPTIONS": "command",
+  "EXPORT_FINDING": "command",
+  "RERUN": "execution_request",
+  "CLARIFY": "interaction",
+  "UNSUPPORTED": "system",
+  "NON_EXPERIMENT": "system"
+}
