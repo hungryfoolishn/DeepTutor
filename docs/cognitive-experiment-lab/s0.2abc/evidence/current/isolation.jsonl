@@ -1,0 +1,3 @@
+{"candidate": "BwrapBackend", "level": "system", "health": [true, "bwrap functional"]}
+{"python": "3.12.3", "numpy": "2.5.5", "rng": [0.7739560485559633, 0.4388784397520523, 0.8585979199113825], "interfaces": [[1, "lo"]], "limits": "verified", "env": "clean", "tmp": "fresh", "outside": "hidden"}
+{"timeout": "terminated", "invalid": "rejected", "recovery": true}

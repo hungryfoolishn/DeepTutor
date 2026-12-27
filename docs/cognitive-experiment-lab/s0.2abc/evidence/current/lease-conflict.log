@@ -1,0 +1,12 @@
+FAILED tests/modules/test_modules.py::test_dependent_disable_requires_explicit_order
+FAILED tests/modules/test_modules.py::test_disable_enable_preserves_files_and_assembles_consistently
+FAILED tests/modules/test_modules.py::test_environment_cannot_change_while_runtime_holds_lease
+FAILED tests/modules/test_modules.py::test_environment_lock_crosses_process_boundaries
+FAILED tests/modules/test_modules.py::test_invalid_state_is_preserved_and_fails_closed
+FAILED tests/modules/test_modules.py::test_source_install_has_no_pip_side_effect
+FAILED tests/modules/test_modules.py::test_failed_install_rolls_back_new_packages_without_touching_selection[install]
+FAILED tests/modules/test_modules.py::test_failed_install_rolls_back_new_packages_without_touching_selection[selection]
+FAILED tests/modules/test_modules.py::test_invalid_state_never_modifies_packages[install]
+FAILED tests/modules/test_modules.py::test_invalid_state_never_modifies_packages[uninstall]
+FAILED tests/modules/test_modules.py::test_enable_rejects_version_mismatch - ...
+11 failed, 220 passed, 1 warning in 72.25s (0:01:12)

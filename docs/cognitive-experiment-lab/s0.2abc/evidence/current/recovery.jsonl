@@ -1,0 +1,2 @@
+{"mode": "cancel", "status": "CANCELLED", "units": 3125, "elapsed_s": 0.06727198790758848, "result": false, "heartbeat_aged": false}
+{"mode": "crash", "status": "INTERRUPTED", "units": 3125, "elapsed_s": 0.008141122991219163, "result": false, "heartbeat_aged": true}

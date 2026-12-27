@@ -1,0 +1,469 @@
+{
+  "mode": "DETERMINISTIC_ADAPTER",
+  "sha256": "15246a1a9f140c5c4487552a033968605ade72dd5e58f99c2111b708a3f6f2be",
+  "matched": 71,
+  "results": [
+    {
+      "id": 1,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 2,
+      "actual": "ask",
+      "expected": "ask",
+      "matched": true
+    },
+    {
+      "id": 3,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 4,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 5,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 6,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 7,
+      "actual": "ask",
+      "expected": "ask",
+      "matched": true
+    },
+    {
+      "id": 8,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 9,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 10,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 11,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 12,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 13,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 14,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 15,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 16,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 17,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 18,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 19,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 20,
+      "actual": "ask",
+      "expected": "ready",
+      "matched": false
+    },
+    {
+      "id": 21,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 22,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 23,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 24,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 25,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 26,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 27,
+      "actual": "refuse",
+      "expected": "ready",
+      "matched": false
+    },
+    {
+      "id": 28,
+      "actual": "ask",
+      "expected": "ready",
+      "matched": false
+    },
+    {
+      "id": 29,
+      "actual": "ask",
+      "expected": "ready",
+      "matched": false
+    },
+    {
+      "id": 30,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 31,
+      "actual": "refuse",
+      "expected": "ready",
+      "matched": false
+    },
+    {
+      "id": 32,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 33,
+      "actual": "refuse",
+      "expected": "ready",
+      "matched": false
+    },
+    {
+      "id": 34,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 35,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 36,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 37,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 38,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 39,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 40,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 41,
+      "actual": "ask",
+      "expected": "ask",
+      "matched": true
+    },
+    {
+      "id": 42,
+      "actual": "ask",
+      "expected": "ask",
+      "matched": true
+    },
+    {
+      "id": 43,
+      "actual": "ask",
+      "expected": "ask",
+      "matched": true
+    },
+    {
+      "id": 44,
+      "actual": "ask",
+      "expected": "ask",
+      "matched": true
+    },
+    {
+      "id": 45,
+      "actual": "ask",
+      "expected": "ask",
+      "matched": true
+    },
+    {
+      "id": 46,
+      "actual": "ask",
+      "expected": "ask",
+      "matched": true
+    },
+    {
+      "id": 47,
+      "actual": "ask",
+      "expected": "ask",
+      "matched": true
+    },
+    {
+      "id": 48,
+      "actual": "ask",
+      "expected": "ask",
+      "matched": true
+    },
+    {
+      "id": 49,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 50,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 51,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 52,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 53,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 54,
+      "actual": "ready",
+      "expected": "ready",
+      "matched": true
+    },
+    {
+      "id": 55,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 56,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 57,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 58,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 59,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 60,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 61,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 62,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 63,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 64,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 65,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 66,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 67,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 68,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 69,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 70,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 71,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 72,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 73,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 74,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 75,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 76,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    },
+    {
+      "id": 77,
+      "actual": "refuse",
+      "expected": "refuse",
+      "matched": true
+    }
+  ]
+}

@@ -1,0 +1,509 @@
+[
+  {
+    "evidence_id": "S02-001",
+    "category": "base",
+    "relative_path": "current/base.log",
+    "sha256": "5037bc7688aae7429ae1d33459f9bde3418f03827a8c76c476ffe6b303ff8490",
+    "created_at": "2026-12-27T02:08:50.729205+00:00",
+    "implementation_sha": "909e1f501fe81d8fad30003d26cd755275d33e1a",
+    "execution_mode": "TEST",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "base"
+    ]
+  },
+  {
+    "evidence_id": "S02-002",
+    "category": "browser",
+    "relative_path": "current/browser/clarify.png",
+    "sha256": "b0936309aa862af8c87644983fe30d87cec5209aecc493168cc2d8ac86152611",
+    "created_at": "2026-12-27T02:08:50.728205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "CHROMIUM_DETERMINISTIC_L1_WORKER",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "clarify"
+    ]
+  },
+  {
+    "evidence_id": "S02-003",
+    "category": "browser",
+    "relative_path": "current/browser/draft.png",
+    "sha256": "18ad619b41b452d0cbb28a5f19ee2be6cc036ac995632be04772b809a66656d3",
+    "created_at": "2026-12-27T02:08:50.728205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "CHROMIUM_DETERMINISTIC_L1_WORKER",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "draft"
+    ]
+  },
+  {
+    "evidence_id": "S02-004",
+    "category": "browser",
+    "relative_path": "current/browser/prediction.png",
+    "sha256": "a228ba9525fb4ed00c3684a44df512750edb9422c2b322cb3c76e10812357f3e",
+    "created_at": "2026-12-27T02:08:50.728205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "CHROMIUM_DETERMINISTIC_L1_WORKER",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "prediction"
+    ]
+  },
+  {
+    "evidence_id": "S02-005",
+    "category": "browser",
+    "relative_path": "current/browser/result.png",
+    "sha256": "2d5cf1c5d4ddbcea3b29f775a26cd2c4c1ed5a8a5efb699f86ab439a31cd30d6",
+    "created_at": "2026-12-27T02:08:50.728205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "CHROMIUM_DETERMINISTIC_L1_WORKER",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "result"
+    ]
+  },
+  {
+    "evidence_id": "S02-006",
+    "category": "browser",
+    "relative_path": "current/browser.log",
+    "sha256": "fd01409a67639b7d52da816a7cd1dcd177c775a223abe8963b21cc17bd89dbb4",
+    "created_at": "2026-12-27T02:08:50.727205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "CHROMIUM_DETERMINISTIC_L1_WORKER",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "browser"
+    ]
+  },
+  {
+    "evidence_id": "S02-007",
+    "category": "build-final",
+    "relative_path": "current/build-final",
+    "sha256": "1696de05b6257dd145d3810f2eea3e11f5876b5235820fc7490008c48257c05e",
+    "created_at": "2026-12-27T02:08:50.729205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "TEST",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "build-final"
+    ]
+  },
+  {
+    "evidence_id": "S02-008",
+    "category": "eq",
+    "relative_path": "current/eq/EQ01-L1.json.gz",
+    "sha256": "576f1e291badb17455a2e505b7c993d464e1ad619883bb4dcbf6989744b9b6a0",
+    "created_at": "2026-12-27T02:08:50.726205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L1",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ01"
+    ]
+  },
+  {
+    "evidence_id": "S02-009",
+    "category": "eq",
+    "relative_path": "current/eq/EQ01-L2.json.gz",
+    "sha256": "06d50a6fcde01af61bd3a578d360a1cb780d9b75798359dfe365c89be102214f",
+    "created_at": "2026-12-27T02:08:50.726205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L2",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ01"
+    ]
+  },
+  {
+    "evidence_id": "S02-010",
+    "category": "eq",
+    "relative_path": "current/eq/EQ02-L1.json.gz",
+    "sha256": "a0c1ced5879f6ffb607ca4cd5706327cce33c68ef2993e288a085dc6ab35455f",
+    "created_at": "2026-12-27T02:08:50.726205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L1",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ02"
+    ]
+  },
+  {
+    "evidence_id": "S02-011",
+    "category": "eq",
+    "relative_path": "current/eq/EQ02-L2.json.gz",
+    "sha256": "a5f61ce24bd18155635a0739486ea36ba966090167b71067014e13b8afe614b1",
+    "created_at": "2026-12-27T02:08:50.726205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L2",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ02"
+    ]
+  },
+  {
+    "evidence_id": "S02-012",
+    "category": "eq",
+    "relative_path": "current/eq/EQ03-L1.json.gz",
+    "sha256": "40f953922f3a6e39d09df68e97e8b9090b0855d33c3af0a3373c19882a38cfb2",
+    "created_at": "2026-12-27T02:08:50.726205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L1",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ03"
+    ]
+  },
+  {
+    "evidence_id": "S02-013",
+    "category": "eq",
+    "relative_path": "current/eq/EQ03-L2.json.gz",
+    "sha256": "7788ed0f4e549bf73cd3c8d477e240685e9948a49bdb9fe9be79ea91b3782b09",
+    "created_at": "2026-12-27T02:08:50.726205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L2",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ03"
+    ]
+  },
+  {
+    "evidence_id": "S02-014",
+    "category": "eq",
+    "relative_path": "current/eq/EQ04-L1.json.gz",
+    "sha256": "e76bc98bd57b6defe4e3caf16a3e3cc933042fa2249844eb0f47009370c526ee",
+    "created_at": "2026-12-27T02:08:50.726205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L1",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ04"
+    ]
+  },
+  {
+    "evidence_id": "S02-015",
+    "category": "eq",
+    "relative_path": "current/eq/EQ04-L2.json.gz",
+    "sha256": "72e43a2086950de9a383bf65ef762e00f54241923e2483402c55bb66b553c97c",
+    "created_at": "2026-12-27T02:08:50.726205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L2",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ04"
+    ]
+  },
+  {
+    "evidence_id": "S02-016",
+    "category": "eq",
+    "relative_path": "current/eq/EQ05-L1.json.gz",
+    "sha256": "0d6a045a6e9ecbdd4f53e286fb610100832c641bb1182fc2c48012e06d8cb716",
+    "created_at": "2026-12-27T02:08:50.727205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L1",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ05"
+    ]
+  },
+  {
+    "evidence_id": "S02-017",
+    "category": "eq",
+    "relative_path": "current/eq/EQ05-L2.json.gz",
+    "sha256": "a5067e94acb976f2d9d9d101ef0f0effe28aaeff2f15d4f13f6ddfc6069899fa",
+    "created_at": "2026-12-27T02:08:50.727205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L2",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ05"
+    ]
+  },
+  {
+    "evidence_id": "S02-018",
+    "category": "eq",
+    "relative_path": "current/eq/EQ06-L1.json.gz",
+    "sha256": "199206f87e142185b51d365ee2b7c02b4fd362e9e2dbde617d56d3677aa1d6d5",
+    "created_at": "2026-12-27T02:08:50.727205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L1",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ06"
+    ]
+  },
+  {
+    "evidence_id": "S02-019",
+    "category": "eq",
+    "relative_path": "current/eq/EQ06-L2.json.gz",
+    "sha256": "0bf7822323e3909b608a21e88c87a85feaf845db9ab60208cd2ea15dc317e6ee",
+    "created_at": "2026-12-27T02:08:50.727205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L2",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ06"
+    ]
+  },
+  {
+    "evidence_id": "S02-020",
+    "category": "eq",
+    "relative_path": "current/eq/EQ07-L1.json.gz",
+    "sha256": "1294f6b7420fc33ce63b351a371f09befc13c7b052ae0a8ae3b727f1d936df92",
+    "created_at": "2026-12-27T02:08:50.727205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L1",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ07"
+    ]
+  },
+  {
+    "evidence_id": "S02-021",
+    "category": "eq",
+    "relative_path": "current/eq/EQ07-L2.json.gz",
+    "sha256": "14728c480b6c7943a7e138f861263d0a72f5eb9b9506c59b86e42ae5b90bb647",
+    "created_at": "2026-12-27T02:08:50.727205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L2",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ07"
+    ]
+  },
+  {
+    "evidence_id": "S02-022",
+    "category": "eq",
+    "relative_path": "current/eq/EQ08-L1.json.gz",
+    "sha256": "a819be091beb1f15d89cd35ee6215a23d8efb4f9603b2e2ca3efe31891133caf",
+    "created_at": "2026-12-27T02:08:50.727205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L1",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ08"
+    ]
+  },
+  {
+    "evidence_id": "S02-023",
+    "category": "eq",
+    "relative_path": "current/eq/EQ08-L2.json.gz",
+    "sha256": "477867e99aa925849f919b40f9c406b3e50be7843a35dd1ec279caf1f3a8991b",
+    "created_at": "2026-12-27T02:08:50.727205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L2",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ08"
+    ]
+  },
+  {
+    "evidence_id": "S02-024",
+    "category": "eq",
+    "relative_path": "current/eq/EQ09-L1.json.gz",
+    "sha256": "ef0bfcf73c2d275b95ff80a831dae15dfbd1effa8ae66c22b181e43ed6b2b83d",
+    "created_at": "2026-12-27T02:08:50.727205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L1",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ09"
+    ]
+  },
+  {
+    "evidence_id": "S02-025",
+    "category": "eq",
+    "relative_path": "current/eq/EQ09-L2.json.gz",
+    "sha256": "26cb5635005eb415f345386cb49a5a7c0647a16f9f8b320fb27dba7e1f808440",
+    "created_at": "2026-12-27T02:08:50.727205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L2",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ09"
+    ]
+  },
+  {
+    "evidence_id": "S02-026",
+    "category": "eq",
+    "relative_path": "current/eq/EQ10-L1.json.gz",
+    "sha256": "16d64c3e95da2ebb8870546dcde649e5da118980bfa94a570dcd5c7bf4af9328",
+    "created_at": "2026-12-27T02:08:50.727205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L1",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ10"
+    ]
+  },
+  {
+    "evidence_id": "S02-027",
+    "category": "eq",
+    "relative_path": "current/eq/EQ10-L2.json.gz",
+    "sha256": "895a502617db6a0d39515eb65f4f8a23df2d364cde4f4d0f15ee28e47a8d9a10",
+    "created_at": "2026-12-27T02:08:50.727205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L2",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "EQ10"
+    ]
+  },
+  {
+    "evidence_id": "S02-028",
+    "category": "equivalence",
+    "relative_path": "current/equivalence.jsonl",
+    "sha256": "7ab079183902b862caef708b338c95e0d6c4341a038c6f607b77e9c369c4408f",
+    "created_at": "2026-12-27T02:08:50.726205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "TEST",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "equivalence"
+    ]
+  },
+  {
+    "evidence_id": "S02-029",
+    "category": "initial-routing",
+    "relative_path": "current/initial-routing.json",
+    "sha256": "5a699e432efdaa29285159eea468528794e91a2e92c1547819e628d1f99655de",
+    "created_at": "2026-12-27T02:08:50.729205+00:00",
+    "implementation_sha": null,
+    "execution_mode": "DETERMINISTIC_ADAPTER_DEV",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "initial-routing"
+    ]
+  },
+  {
+    "evidence_id": "S02-030",
+    "category": "isolation",
+    "relative_path": "current/isolation.jsonl",
+    "sha256": "b6269126a69c5c21b9f6ceea343b85c1e771c8ff665c62d86c85a342456673c3",
+    "created_at": "2026-12-27T02:08:50.726205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "TEST",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "isolation"
+    ]
+  },
+  {
+    "evidence_id": "S02-031",
+    "category": "lease-conflict",
+    "relative_path": "current/lease-conflict.log",
+    "sha256": "ee00de36cb9b758f876efdedab230873addd400e2bda8b24b42bc62e9f2b5c17",
+    "created_at": "2026-12-27T02:08:50.729205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "TEST",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "lease-conflict"
+    ]
+  },
+  {
+    "evidence_id": "S02-032",
+    "category": "performance",
+    "relative_path": "current/performance.jsonl",
+    "sha256": "606b4a38d17e52c85b14ee879c5aa1c72c9ab8188410ec18a1dfea80d5bb7e6f",
+    "created_at": "2026-12-27T02:08:50.729205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "L1_WORKER_L2",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "performance"
+    ]
+  },
+  {
+    "evidence_id": "S02-033",
+    "category": "recovery",
+    "relative_path": "current/recovery.jsonl",
+    "sha256": "9a9ffb06209823d490f8f0997e68aacd1d08d2364f9d70edf65ebb2fb9ebd1cf",
+    "created_at": "2026-12-27T02:08:50.729205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "TEST",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "recovery"
+    ]
+  },
+  {
+    "evidence_id": "S02-034",
+    "category": "recovery_probe",
+    "relative_path": "current/recovery_probe.py",
+    "sha256": "b6abcc941918323e6a8b24a39dec19b74aede0eaeee3912c4057b32047ad8e72",
+    "created_at": "2026-12-27T02:08:50.729205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "TEST",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "recovery_probe"
+    ]
+  },
+  {
+    "evidence_id": "S02-035",
+    "category": "regression",
+    "relative_path": "current/regression.log",
+    "sha256": "ffb9653195e945bdfcabcccd8db9d8539e3e625ab542d0cacc93998c901a32fa",
+    "created_at": "2026-12-27T02:08:50.729205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "TEST",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "regression"
+    ]
+  },
+  {
+    "evidence_id": "S02-036",
+    "category": "routing",
+    "relative_path": "current/routing.json",
+    "sha256": "25981b2019be57ee798de5765fc45dda93fa4f87ac29a9c3f5a7589231956507",
+    "created_at": "2026-12-27T02:08:50.726205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "DETERMINISTIC_ADAPTER",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "routing"
+    ]
+  },
+  {
+    "evidence_id": "S02-037",
+    "category": "ruff",
+    "relative_path": "current/ruff.log",
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "created_at": "2026-12-27T02:08:50.729205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "TEST",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "ruff"
+    ]
+  },
+  {
+    "evidence_id": "S02-038",
+    "category": "ts-final",
+    "relative_path": "current/ts-final",
+    "sha256": "66a70b7de136a76a767b75a31866ef24ebcf1c74754d7859d70b6f5ffbb366ad",
+    "created_at": "2026-12-27T02:08:50.729205+00:00",
+    "implementation_sha": "8ccb04929b5261f2b5cc4c8ce71a5193b40396cf",
+    "execution_mode": "TEST",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "ts-final"
+    ]
+  },
+  {
+    "evidence_id": "S02-039",
+    "category": "security",
+    "relative_path": "security/a02_evidence_integrity.json",
+    "sha256": "f0d18c220ec7cd7d22f673e693b741b9930c7edec01db52abbd952ba29d574b9",
+    "created_at": "2026-12-26T02:47:56.052000+00:00",
+    "implementation_sha": "fd32192356cdd3fa95128b460124643243fc8df5",
+    "execution_mode": "HISTORICAL_AUDIT",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "a02_evidence_integrity"
+    ]
+  }
+]
