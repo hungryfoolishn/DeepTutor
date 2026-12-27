@@ -19,7 +19,7 @@ from deeptutor.services.llm.config import get_llm_config
 DATA = Path("tests/experiments/evaluation/scenarios.json")
 HASH = "15246a1a9f140c5c4487552a033968605ade72dd5e58f99c2111b708a3f6f2be"
 MODEL = "deepseek-v4.1-flash-economy"
-ENDPOINT = "https://ark.cn-beijing.volces.com/api/plan/v3"
+ENDPOINT = "https://ark.cn-beijing.volces.com/api/coding"
 RISK = (7, 9, 10, 15, 21, 27, 28, 36, 43, 52, 60, 69)
 LIMITS = (120, 240000, 60000)
 
@@ -32,12 +32,20 @@ class SerialClient:
         self.count = self.inputs = self.outputs = 0
         self.error = None
         self.call = None
+        self.previous = {}
 
     def log(self, data):
         self.ledger.write(json.dumps(data, ensure_ascii=False) + "\n")
         self.ledger.flush()
 
     async def complete(self, prompt, system_prompt):
+        previous = self.previous.get(tuple(getattr(self, "case", ())))
+        if previous:
+            if previous["prompt_sha256"] != hashlib.sha256(prompt.encode()).hexdigest():
+                self.error = "prefix_changed"
+                raise ValueError(self.error)
+            self.call = previous
+            return previous["raw"]
         reserve = len((prompt + system_prompt).encode()) + 256
         if (
             self.error
@@ -57,12 +65,12 @@ class SerialClient:
         start = time.monotonic()
         try:
             res = await self.http.post(
-                ENDPOINT + "/chat/completions",
-                headers={"Authorization": "Bearer " + self.key},
+                ENDPOINT + "/v1/messages",
+                headers={"x-api-key": self.key, "anthropic-version": "2023-06-01"},
                 json={
                     "model": MODEL,
+                    "system": system_prompt,
                     "messages": [
-                        {"role": "system", "content": system_prompt},
                         {"role": "user", "content": prompt},
                     ],
                     "thinking": {"type": "disabled"},
@@ -75,20 +83,23 @@ class SerialClient:
             res.raise_for_status()
             data = res.json()
             usage = data["usage"]
-            inp, out = usage["prompt_tokens"], usage["completion_tokens"]
+            inp = sum(
+                usage.get(k, 0) or 0
+                for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
+            )
+            out = usage["output_tokens"]
             self.inputs += inp
             self.outputs += out
             if not (0 < inp <= reserve and 0 <= out <= 512):
                 raise ValueError("metering")
-            choice = data["choices"][0]
-            raw = choice["message"]["content"] or ""
+            raw = "".join(block["text"] for block in data["content"] if block["type"] == "text")
             if self.key in raw:
                 raise ValueError("redaction")
             self.call.update(
                 input_tokens=inp,
                 output_tokens=out,
                 model=data["model"],
-                finish=choice["finish_reason"],
+                finish=data["stop_reason"],
                 raw=raw,
                 seconds=round(time.monotonic() - start, 3),
             )
@@ -99,7 +110,7 @@ class SerialClient:
             raise
 
 
-async def run(folder):
+async def run(folder, prior_log=None):
     if hashlib.sha256(DATA.read_bytes()).hexdigest() != HASH:
         raise ValueError("dataset changed")
     config = get_llm_config()
@@ -116,9 +127,25 @@ async def run(folder):
             trust_env=False,
         ) as http:
             client = SerialClient(http, config.api_key, ledger)
+            if prior_log:
+                records = [json.loads(line) for line in prior_log.read_text().splitlines()]
+                if records[0]["dataset"] != HASH:
+                    raise ValueError("dataset mismatch")
+                for entry in records:
+                    if "sent" in entry:
+                        client.count += 1
+                        client.inputs += entry["reserve"]
+                        client.outputs += 512
+                        reserve = entry["reserve"]
+                    if "raw" in entry:
+                        client.inputs += entry["input_tokens"] - reserve
+                        client.outputs += entry["output_tokens"] - 512
+                        client.previous[tuple(entry["case"])] = entry
             client.log(
                 dict(
                     dataset=HASH,
+                    protocol="anthropic",
+                    prior_reservation=[client.count, client.inputs, client.outputs],
                     prompt=hashlib.sha256(_SYSTEM_PROMPT.encode()).hexdigest(),
                     model=MODEL,
                     limits=LIMITS,
@@ -161,6 +188,9 @@ async def run(folder):
                         draft = result["draft"]
                         if not final:
                             cache[prefix] = draft
+                        if tuple(client.case) in client.previous:
+                            prior = draft
+                            continue
                         sample = dict(
                             case=client.case,
                             final=final,
@@ -193,5 +223,7 @@ async def run(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--authorized-output", type=Path, required=True)
+    parser.add_argument("--prior-log", type=Path)
+    args = parser.parse_args()
     os.umask(0o077)
-    asyncio.run(run(parser.parse_args().authorized_output))
+    asyncio.run(run(args.authorized_output, args.prior_log))
