@@ -1,0 +1,106 @@
+{
+  "folder": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/formal/a-challenge",
+  "architecture": "a",
+  "dataset": "challenge",
+  "mode": "REAL_LLM",
+  "commit": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+  "prompt_sha": "279d47053a4522a1e3c7220592c98c01f7f5884fbdaf65ff6b9deb3a492349a3",
+  "model": "deepseek-v4.1-flash-economy",
+  "usage": {
+    "requests": 58,
+    "input_tokens": 43773,
+    "output_tokens": 15880,
+    "experiments": 2
+  },
+  "metrics": {
+    "route": {
+      "passed": 32,
+      "total": 40,
+      "failed": [
+        110,
+        114,
+        117,
+        123,
+        129,
+        130,
+        135,
+        136
+      ]
+    },
+    "value": {
+      "passed": 80,
+      "total": 85,
+      "failed": [
+        "110.initial_probability",
+        "112.attempts",
+        "117.initial_probability",
+        "121.probability_cap",
+        "131.initial_probability"
+      ]
+    },
+    "state_transition": {
+      "passed": 80,
+      "total": 85,
+      "failed": [
+        "110.initial_probability",
+        "112.attempts",
+        "117.initial_probability",
+        "121.probability_cap",
+        "131.initial_probability"
+      ]
+    },
+    "model_match": {
+      "passed": 10,
+      "total": 11,
+      "failed": [
+        121
+      ]
+    },
+    "action_coverage": {
+      "passed": 0,
+      "total": 3,
+      "failed": [
+        103,
+        104,
+        136
+      ]
+    },
+    "removal": {
+      "passed": 4,
+      "total": 9,
+      "failed": [
+        "105.learning_increment",
+        "105.probability_cap",
+        "113.learning_increment",
+        "113.probability_cap",
+        "130.learning_increment"
+      ]
+    },
+    "switch_integrity": {
+      "passed": 0,
+      "total": 5,
+      "failed": [
+        124,
+        125,
+        126,
+        127,
+        128
+      ]
+    },
+    "confirmation_boundary": {
+      "passed": 3,
+      "total": 5,
+      "failed": [
+        129,
+        130
+      ]
+    },
+    "unsupported_rejection": {
+      "passed": 2,
+      "total": 3,
+      "failed": [
+        135
+      ]
+    }
+  }
+}

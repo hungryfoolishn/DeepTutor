@@ -1,0 +1,376 @@
+{
+ "generated_at": "2026-12-27T22:05:24.048852+00:00",
+ "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+ "entries": [
+  {
+   "evidence_id": "abbe7fc4d87f",
+   "category": "formal",
+   "description": "FREEZE.md",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/formal/FREEZE.md",
+   "sha256": "230b4caba6c6c311e68612e3ea3a10e435a4e7bc89b44e7dd1a6382a5fd9f63a",
+   "created_at": "2026-12-27T22:05:24.048852+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "50148d1d41f7",
+   "category": "formal",
+   "description": "a-challenge-scores.json",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/formal/a-challenge-scores.json",
+   "sha256": "857ef81786e9ddef197d69c7c4841866d3f5cdfa48dfdfee081bf99a225a90e7",
+   "created_at": "2026-12-27T22:05:24.048963+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "d2c5f0fcc912",
+   "category": "formal",
+   "description": "drafts.sqlite",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/formal/a-challenge/drafts.sqlite",
+   "sha256": "bb4ef110fdd870fe71d3c256f7ac5a24b5977f271765987d1cc054ffb736f6bb",
+   "created_at": "2026-12-27T22:05:24.050238+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "4b3d02849472",
+   "category": "formal",
+   "description": "live.jsonl",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/formal/a-challenge/live.jsonl",
+   "sha256": "aa3637dfea1bbedde1bdf6a0204e3baeb899995d17a043f9eb8385a818f5a647",
+   "created_at": "2026-12-27T22:05:24.050937+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "9d17d2089fb8",
+   "category": "formal",
+   "description": "a-legacy-scores.json",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/formal/a-legacy-scores.json",
+   "sha256": "5f2c2ec46f9b122eaaf6502aabe5292101e1b7ec39a1fc8a753ce91312196feb",
+   "created_at": "2026-12-27T22:05:24.051035+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "7fc411bbc611",
+   "category": "formal",
+   "description": "drafts.sqlite",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/formal/a-legacy/drafts.sqlite",
+   "sha256": "5baaa0b70984b7f72262e3207f55aff411a243cc30f7161d69fcfa741f18d4fa",
+   "created_at": "2026-12-27T22:05:24.052515+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "cfa8eb917669",
+   "category": "formal",
+   "description": "live.jsonl",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/formal/a-legacy/live.jsonl",
+   "sha256": "899c4790dcb4791b39c01eec381378e5d3c58a1f63ec308c7743df7460a83d73",
+   "created_at": "2026-12-27T22:05:24.053535+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "b80dc969055b",
+   "category": "formal",
+   "description": "b-challenge-scores.json",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/formal/b-challenge-scores.json",
+   "sha256": "2997c83bb65418ac926ffe3d095edde9c92cb71372941c62ed854aeb28b60dc2",
+   "created_at": "2026-12-27T22:05:24.053639+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "0e9fd0df690c",
+   "category": "formal",
+   "description": "drafts.sqlite",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/formal/b-challenge/drafts.sqlite",
+   "sha256": "fc84da44cd0a8d65ffc928dbf47bb646595096dbaf7e26bfc5b67e9e33b17ade",
+   "created_at": "2026-12-27T22:05:24.055677+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "4ababe40eb97",
+   "category": "formal",
+   "description": "live.jsonl",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/formal/b-challenge/live.jsonl",
+   "sha256": "b711e42248db47dab068643ddd16a8bf16cdd771c0dd59a58426a9eb22b1ba66",
+   "created_at": "2026-12-27T22:05:24.056494+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "ef7450cdc0f2",
+   "category": "formal",
+   "description": "b-legacy-scores.json",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/formal/b-legacy-scores.json",
+   "sha256": "bcbe60dbdff73094d81f670f8893b1a9c71e394d34a9070947d31ec1e7c09a78",
+   "created_at": "2026-12-27T22:05:24.056614+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "d16fb04a131e",
+   "category": "formal",
+   "description": "drafts.sqlite",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/formal/b-legacy/drafts.sqlite",
+   "sha256": "a85e637901c6805df98c9b603f6566d9affcb9177500108a61e095abcc1bda75",
+   "created_at": "2026-12-27T22:05:24.060214+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "ffda6eb2fdcc",
+   "category": "formal",
+   "description": "live.jsonl",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/formal/b-legacy/live.jsonl",
+   "sha256": "283a243c67321e04866dafcddc01ed115aa33c71a2d272072f9bb2ac47d09462",
+   "created_at": "2026-12-27T22:05:24.061134+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "5626666f43b5",
+   "category": "preflight",
+   "description": "drafts.sqlite",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/a-challenge-r2/drafts.sqlite",
+   "sha256": "7ae15ef26bfb5e37d79bc66904410288782ffc8de28870cd5f1664bcbc94df73",
+   "created_at": "2026-12-27T22:05:24.061769+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "9741cbf139e1",
+   "category": "preflight",
+   "description": "live.jsonl",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/a-challenge-r2/live.jsonl",
+   "sha256": "10be4995a2a5ef975ed771c6afc2c0001c6536f07d6374648fc936fc02785e75",
+   "created_at": "2026-12-27T22:05:24.061950+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "4a8cddcd1913",
+   "category": "preflight",
+   "description": "drafts.sqlite",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/a-challenge/drafts.sqlite",
+   "sha256": "354facefa18d5812dba2ee95f51b0d3ba697ed7a3bf952d201cbf9cc32087c04",
+   "created_at": "2026-12-27T22:05:24.062530+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "ee8d874a6526",
+   "category": "preflight",
+   "description": "live.jsonl",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/a-challenge/live.jsonl",
+   "sha256": "abe45c5c93a8b5ec089b24a3ac7f7fe5d200588e603ffece83e478627db1e02f",
+   "created_at": "2026-12-27T22:05:24.062711+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "630ea9244643",
+   "category": "preflight",
+   "description": "drafts.sqlite",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/a-connect/drafts.sqlite",
+   "sha256": "7ee47b2924fbb676d3c7408be0dd4f02e64abf809c8d4c2e93b0143f9d587c9d",
+   "created_at": "2026-12-27T22:05:24.063168+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "fcb0396700d8",
+   "category": "preflight",
+   "description": "live.jsonl",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/a-connect/live.jsonl",
+   "sha256": "209e55f52a46a99478db4379f169d781153a257f644928ed1cced3aa623a2635",
+   "created_at": "2026-12-27T22:05:24.063234+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "4571c4e3ce76",
+   "category": "preflight",
+   "description": "drafts.sqlite",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/a-legacy-r2/drafts.sqlite",
+   "sha256": "98f676173a23f659d77089e54f0aa7774e1f3ccd96edc150dd9e2f2adbbe60db",
+   "created_at": "2026-12-27T22:05:24.063809+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "f73368e31247",
+   "category": "preflight",
+   "description": "live.jsonl",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/a-legacy-r2/live.jsonl",
+   "sha256": "d7f766acc3ad0494a449de18a7924ff09d87364c71b3ed08f71f8c6bd977a032",
+   "created_at": "2026-12-27T22:05:24.063997+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "ad100c72b8ca",
+   "category": "preflight",
+   "description": "drafts.sqlite",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/a-legacy/drafts.sqlite",
+   "sha256": "4c3230a17364dfa7c946be5ff143960a2c89fdbb9bb974ceaaf79e831629aeb3",
+   "created_at": "2026-12-27T22:05:24.064538+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "ebfffd2c7ee1",
+   "category": "preflight",
+   "description": "live.jsonl",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/a-legacy/live.jsonl",
+   "sha256": "ed84bfa1ebc44cd173ab720e509c7aa4f729dc1fd118fbbbbd9319aabd0f87de",
+   "created_at": "2026-12-27T22:05:24.064730+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "294e00625f95",
+   "category": "preflight",
+   "description": "drafts.sqlite",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/b-challenge-r2/drafts.sqlite",
+   "sha256": "262c21356e152a2b9dd78d00bdbb2a64d135e02cb09a1ff6757106ce3696fa14",
+   "created_at": "2026-12-27T22:05:24.065451+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "0011c82fadd7",
+   "category": "preflight",
+   "description": "live.jsonl",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/b-challenge-r2/live.jsonl",
+   "sha256": "60b3946e85f04aaccecb973dcc4fab2314b93621060bb9d3ddcc30d9744568bd",
+   "created_at": "2026-12-27T22:05:24.065622+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "5a7e75310d50",
+   "category": "preflight",
+   "description": "drafts.sqlite",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/b-challenge/drafts.sqlite",
+   "sha256": "020afbfa36adb38b2f438eb6bbef0b8b0eefef82651e803edbd27dfa38225baf",
+   "created_at": "2026-12-27T22:05:24.066297+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "1f821cf5fd12",
+   "category": "preflight",
+   "description": "live.jsonl",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/b-challenge/live.jsonl",
+   "sha256": "116e8c484dab09000a412bb8e946f2eda8751906285e2301cc65839d517e20a9",
+   "created_at": "2026-12-27T22:05:24.066467+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "b79e6df7033b",
+   "category": "preflight",
+   "description": "drafts.sqlite",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/b-legacy-r2/drafts.sqlite",
+   "sha256": "16df5734507b5221b5eed70c090dfd602c0917ba2d1ee569e26941b56f2116f6",
+   "created_at": "2026-12-27T22:05:24.067054+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "bce22362445d",
+   "category": "preflight",
+   "description": "live.jsonl",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/b-legacy-r2/live.jsonl",
+   "sha256": "445cdfe52f7b92e7a3c63b598d379b4d96ead3efc1bcc2e642015cc34575203d",
+   "created_at": "2026-12-27T22:05:24.067162+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "2bb5a90b5025",
+   "category": "preflight",
+   "description": "drafts.sqlite",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/b-legacy-r3/drafts.sqlite",
+   "sha256": "b0e8fbded49a76655a6b3e21153e42c697602e04f9c083c2cebd7d00bd794138",
+   "created_at": "2026-12-27T22:05:24.067948+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "ee7205f55e3f",
+   "category": "preflight",
+   "description": "live.jsonl",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/b-legacy-r3/live.jsonl",
+   "sha256": "35907a9c507cdb929f3b6db767d9ddf6bb20af527168bc8a9ecbb5bf2b2b33d6",
+   "created_at": "2026-12-27T22:05:24.068127+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "68b55d5be371",
+   "category": "preflight",
+   "description": "drafts.sqlite",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/b-legacy-r4/drafts.sqlite",
+   "sha256": "6216db1c5dea2baea1f37a7bc4d8a63c83ebd4e1402a0f3865758aff217d35c3",
+   "created_at": "2026-12-27T22:05:24.068922+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "500fc4b26b6a",
+   "category": "preflight",
+   "description": "live.jsonl",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/b-legacy-r4/live.jsonl",
+   "sha256": "46d148a8b741625691bda171b161b2a822d905c4b683bf6c0d8bd7b5d07493be",
+   "created_at": "2026-12-27T22:05:24.069100+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "d5797125519b",
+   "category": "preflight",
+   "description": "drafts.sqlite",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/b-legacy/drafts.sqlite",
+   "sha256": "8da7e42406fee2a387ec98f020fc51c828a2e67f3e8ed522f2e3adb5d27f5434",
+   "created_at": "2026-12-27T22:05:24.069853+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "de27748cea69",
+   "category": "preflight",
+   "description": "live.jsonl",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/preflight/b-legacy/live.jsonl",
+   "sha256": "c05d2aa7a6cfaf6e695706beac3ba1f3cb2236071735f4c6f2dbea754c920551",
+   "created_at": "2026-12-27T22:05:24.070034+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "REAL_LLM"
+  },
+  {
+   "evidence_id": "d73e2b3b7e40",
+   "category": "offline-replay",
+   "description": "drafts.sqlite",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/replay-b-challenge/drafts.sqlite",
+   "sha256": "eef47f1e1988a81238cee9402435cb96e46f0181f2388d156d40cfc6fb11ee48",
+   "created_at": "2026-12-27T22:05:24.071943+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "OFFLINE_REPLAY"
+  },
+  {
+   "evidence_id": "f36637c8518c",
+   "category": "offline-replay",
+   "description": "live.jsonl",
+   "relative_path": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/replay-b-challenge/live.jsonl",
+   "sha256": "65fbb2b7cfd58ce825c2c04ea8cc0f9458c11d77f7935bb5e40980205d18282d",
+   "created_at": "2026-12-27T22:05:24.072637+00:00",
+   "implementation_sha": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+   "execution_mode": "OFFLINE_REPLAY"
+  }
+ ]
+}

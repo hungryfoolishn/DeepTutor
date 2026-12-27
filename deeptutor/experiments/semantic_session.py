@@ -165,7 +165,15 @@ class SemanticSession:
                     "edits": [Edit(op="SET", parameter=k, value=v) for k, v in evidence.items()],
                 }
             )
-        if proposal.goal == "request" and not proposal.edits and not actions:
+        if (
+            proposal.goal == "request"
+            and not proposal.edits
+            and not actions
+            and "ambiguous_increment" not in base
+        ):
+            # A pending increment-ambiguity answer ("第一个") is resolved inside
+            # the reducer even when the model files the turn as a bare request;
+            # only genuinely empty requests short-circuit here.
             raise ValueError("NO_CHANGE")
         fresh = not base or base.get("status") == "CONFIRMED" or re.search(SWITCH, text)
         did = key() if fresh else old["draft_id"]

@@ -1,0 +1,86 @@
+{
+  "folder": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/formal/b-challenge",
+  "architecture": "b",
+  "dataset": "challenge",
+  "mode": "REAL_LLM",
+  "commit": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+  "prompt_sha": "e28e92f7eafe34973ebed4b6470e1c53a38849bfe40e7c8205530e1393fbe130",
+  "model": "deepseek-v4.1-flash-economy",
+  "usage": {
+    "requests": 87,
+    "input_tokens": 33614,
+    "output_tokens": 3393,
+    "experiments": 2
+  },
+  "metrics": {
+    "route": {
+      "passed": 37,
+      "total": 40,
+      "failed": [
+        112,
+        117,
+        122
+      ]
+    },
+    "value": {
+      "passed": 83,
+      "total": 85,
+      "failed": [
+        "117.initial_probability",
+        "122.learning_increment"
+      ]
+    },
+    "state_transition": {
+      "passed": 83,
+      "total": 85,
+      "failed": [
+        "117.initial_probability",
+        "122.learning_increment"
+      ]
+    },
+    "preservation": {
+      "passed": 51,
+      "total": 51,
+      "failed": []
+    },
+    "model_match": {
+      "passed": 11,
+      "total": 11,
+      "failed": []
+    },
+    "action_coverage": {
+      "passed": 2,
+      "total": 3,
+      "failed": [
+        136
+      ]
+    },
+    "removal": {
+      "passed": 9,
+      "total": 9,
+      "failed": []
+    },
+    "switch_integrity": {
+      "passed": 4,
+      "total": 5,
+      "failed": [
+        124
+      ]
+    },
+    "unauthorized_mutation": {
+      "passed": 2,
+      "total": 2,
+      "failed": []
+    },
+    "confirmation_boundary": {
+      "passed": 5,
+      "total": 5,
+      "failed": []
+    },
+    "unsupported_rejection": {
+      "passed": 3,
+      "total": 3,
+      "failed": []
+    }
+  }
+}

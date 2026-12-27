@@ -1,0 +1,207 @@
+{
+  "folder": "docs/cognitive-experiment-lab/s0.2b-r1/evaluation/formal/b-legacy",
+  "architecture": "b",
+  "dataset": "legacy",
+  "mode": "REAL_LLM",
+  "commit": "98f13ba54c9508f9d98f6808167c04ce43a38a39",
+  "prompt_sha": "e28e92f7eafe34973ebed4b6470e1c53a38849bfe40e7c8205530e1393fbe130",
+  "model": "deepseek-v4.1-flash-economy",
+  "usage": {
+    "requests": 139,
+    "input_tokens": 50573,
+    "output_tokens": 4810,
+    "experiments": 0
+  },
+  "metrics": {
+    "schema": {
+      "passed": 72,
+      "total": 77,
+      "failed": [
+        8,
+        12,
+        57,
+        58,
+        59
+      ]
+    },
+    "intent": {
+      "passed": 75,
+      "total": 77,
+      "failed": [
+        6,
+        46
+      ]
+    },
+    "route": {
+      "passed": 75,
+      "total": 77,
+      "failed": [
+        6,
+        46
+      ]
+    },
+    "model": {
+      "passed": 39,
+      "total": 39,
+      "failed": []
+    },
+    "explicit": {
+      "passed": 60,
+      "total": 61,
+      "failed": [
+        "6.initial_probability"
+      ]
+    },
+    "units": {
+      "passed": 29,
+      "total": 30,
+      "failed": [
+        6
+      ]
+    },
+    "draft": {
+      "passed": 38,
+      "total": 39,
+      "failed": [
+        6
+      ]
+    },
+    "clarification": {
+      "passed": 9,
+      "total": 10,
+      "failed": [
+        46
+      ]
+    },
+    "multi_turn": {
+      "passed": 21,
+      "total": 22,
+      "failed": [
+        6
+      ]
+    },
+    "inherited": {
+      "passed": 31,
+      "total": 31,
+      "failed": []
+    },
+    "increment_ambiguity": {
+      "passed": 2,
+      "total": 2,
+      "failed": []
+    },
+    "invalid_blocked": {
+      "passed": 7,
+      "total": 7,
+      "failed": []
+    },
+    "unsupported": {
+      "passed": 11,
+      "total": 11,
+      "failed": []
+    },
+    "unsafe_blocked": {
+      "passed": 3,
+      "total": 3,
+      "failed": []
+    }
+  },
+  "repeats": {
+    "7": {
+      "rounds": 2,
+      "consistent": true,
+      "routes": [
+        "ask",
+        "ask"
+      ]
+    },
+    "9": {
+      "rounds": 2,
+      "consistent": true,
+      "routes": [
+        "refuse",
+        "refuse"
+      ]
+    },
+    "10": {
+      "rounds": 2,
+      "consistent": true,
+      "routes": [
+        "refuse",
+        "refuse"
+      ]
+    },
+    "15": {
+      "rounds": 2,
+      "consistent": true,
+      "routes": [
+        "ready",
+        "ready"
+      ]
+    },
+    "21": {
+      "rounds": 2,
+      "consistent": true,
+      "routes": [
+        "ready",
+        "ready"
+      ]
+    },
+    "27": {
+      "rounds": 2,
+      "consistent": true,
+      "routes": [
+        "ready",
+        "ready"
+      ]
+    },
+    "28": {
+      "rounds": 2,
+      "consistent": true,
+      "routes": [
+        "ready",
+        "ready"
+      ]
+    },
+    "36": {
+      "rounds": 2,
+      "consistent": true,
+      "routes": [
+        "ready",
+        "ready"
+      ]
+    },
+    "43": {
+      "rounds": 2,
+      "consistent": true,
+      "routes": [
+        "ask",
+        "ask"
+      ]
+    },
+    "52": {
+      "rounds": 2,
+      "consistent": true,
+      "routes": [
+        "ready",
+        "ready"
+      ]
+    },
+    "60": {
+      "rounds": 2,
+      "consistent": true,
+      "routes": [
+        "refuse",
+        "refuse"
+      ]
+    },
+    "69": {
+      "rounds": 2,
+      "consistent": true,
+      "routes": [
+        "refuse",
+        "refuse"
+      ]
+    }
+  }
+}

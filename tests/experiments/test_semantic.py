@@ -206,3 +206,27 @@ def test_unverified_claim_is_only_a_suggestion():
     s = reduce_turn({}, p, "成功率1%", "turn", "draft", 1)
     assert "attempts" not in s["values"] and s["suggestions"]["attempts"] == 200
     assert s["pending_questions"]
+
+
+@pytest.mark.asyncio
+async def test_clarification_answer_survives_a_request_classification(manager):
+    """R1 formal case 122: the model filed 第一个 as a bare request; the
+    pending increment-ambiguity answer must still be resolved by the reducer
+    instead of being short-circuited as NO_CHANGE (post-freeze remediation,
+    pending live re-verification)."""
+
+    class RequestClassification:
+        async def complete(self, prompt, system_prompt):
+            if "第一个" in prompt:
+                return '{"goal":"request","edits":[],"actions":[]}'
+            return (
+                '{"goal":"edit","edits":'
+                '[{"op":"SET","parameter":"learning_increment","value":0.001}]}'
+            )
+
+    manager.client = RequestClassification()
+    first = await manager.message("s122", "每次失败后提高0.1%", "r1", 0, True)
+    assert first["draft"]["status"] == "CLARIFICATION_REQUIRED"
+    second = await manager.message("s122", "第一个", "r2", 1, True)
+    assert second["action"] == "CLARIFY"
+    assert second["draft"]["values"]["learning_increment"] == 0.001
