@@ -505,5 +505,70 @@
     "test_case_ids": [
       "a02_evidence_integrity"
     ]
+  },
+  {
+    "evidence_id": "S02-040",
+    "category": "real-llm",
+    "relative_path": "real-llm/coding.jsonl",
+    "sha256": "bb5394cf3bd77171735ed0542a17ad549e1989171910bda59ca6185bcf5777f7",
+    "created_at": "2026-12-27T06:53:40.738210+00:00",
+    "implementation_sha": "5e690a5fa7096b628e6b0cb61bc6b72464044142",
+    "execution_mode": "REAL_LLM",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "coding"
+    ]
+  },
+  {
+    "evidence_id": "S02-041",
+    "category": "real-llm",
+    "relative_path": "real-llm/original.jsonl",
+    "sha256": "388ab375401f054fd8a9ef4c2655f7497f4c587e3efa019372efe7946a8d2129",
+    "created_at": "2026-12-27T06:53:40.717210+00:00",
+    "implementation_sha": "6a0aec54b7bb21909236efbdb953c172c8f15528",
+    "execution_mode": "REAL_LLM",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "original"
+    ]
+  },
+  {
+    "evidence_id": "S02-042",
+    "category": "real-llm",
+    "relative_path": "real-llm/regression.txt",
+    "sha256": "8ca3ebb78146fb7832c18f1bf93043abc279c27a07917c1b9b7a98c40c5695d2",
+    "created_at": "2026-12-27T06:54:43.057301+00:00",
+    "implementation_sha": "9cf81d51d2d89d4c4db0d75cefd11a1b6063134d",
+    "execution_mode": "TEST",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "regression"
+    ]
+  },
+  {
+    "evidence_id": "S02-043",
+    "category": "real-llm",
+    "relative_path": "real-llm/replay.json",
+    "sha256": "a6ecd034ff158668a89055d3171eb3084e6f15c6b18353a8932506e31b7e6c9a",
+    "created_at": "2026-12-27T06:53:40.839210+00:00",
+    "implementation_sha": "9cf81d51d2d89d4c4db0d75cefd11a1b6063134d",
+    "execution_mode": "REPLAYED_RESPONSE",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "replay"
+    ]
+  },
+  {
+    "evidence_id": "S02-044",
+    "category": "real-llm",
+    "relative_path": "real-llm/scores.json",
+    "sha256": "1f66dc19f57de1078240b46a008909ff5c85e8c5ac9b1b569cc90e16fee9ba7c",
+    "created_at": "2026-12-27T06:53:40.747210+00:00",
+    "implementation_sha": "9cf81d51d2d89d4c4db0d75cefd11a1b6063134d",
+    "execution_mode": "REAL_LLM_SCORING",
+    "environment_id": "linux-local-s02",
+    "test_case_ids": [
+      "scores"
+    ]
   }
 ]
