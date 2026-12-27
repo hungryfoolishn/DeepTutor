@@ -1,5 +1,6 @@
 "use client";
 
+import { DraftPanel } from "./DraftPanel";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlaskConical, Loader2, RefreshCw, Download, GitCompare, Play, Save } from "lucide-react";
 import { apiFetch, apiUrl } from "@/lib/api";
@@ -15,7 +16,6 @@ import {
   listExperiments,
   listRuns,
   listVersions,
-  parseExperimentText,
   predictionFeedback,
   submitPrediction,
   skipPrediction,
@@ -26,7 +26,6 @@ import {
   type ExperimentSpec,
   type ExperimentSummary,
   type ExperimentVersion,
-  type ParseOutcome,
   type PredictionFeedback as PredictionFeedbackData,
   type PredictionRow,
   type RunOutcome,
@@ -189,10 +188,10 @@ export default function ExperimentLab() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
 
-  // NL input
-  const [nlText, setNlText] = useState("");
-  const [useLlm, setUseLlm] = useState(true);
-  const [parseOutcome, setParseOutcome] = useState<ParseOutcome | null>(null);
+  const [job, setJob] = useState<{id:string; status:string; done:number; total:number} | null>(null);
+  const view = useRef(0);
+  const frozen = useRef("");
+  useEffect(() => () => { view.current++; }, []);
 
   // prediction form
   const [predValue, setPredValue] = useState("90");
@@ -225,9 +224,13 @@ export default function ExperimentLab() {
   }, []);
 
   const selectVersion = useCallback(async (versionId: string) => {
+    const epoch = ++view.current;
+    setJob(null);
     setLoading(true);
     try {
       const loadedSpec = await getVersionSpec(versionId);
+      if (epoch !== view.current) return;
+      frozen.current = JSON.stringify(loadedSpec);
       setSpec(loadedSpec);
       setActiveVersion({ id: versionId } as ExperimentVersion);
       setResult(null);
@@ -238,11 +241,13 @@ export default function ExperimentLab() {
         listPredictions(versionId),
         listRuns(versionId),
       ]);
+      if (epoch !== view.current) return;
       setPredictions(predictions);
       setRuns(runs.map((r) => ({ id: r.id, status: r.status, started_at: r.started_at })));
       const succeeded = runs.filter((r) => r.status === "SUCCEEDED")[0];
       if (succeeded) {
         const outcome = await runResult(succeeded.id);
+        if (epoch !== view.current) return;
         if (outcome) {
           setResult(outcome);
           // if the frozen spec digest differs from the loaded one, mark stale
@@ -296,43 +301,11 @@ export default function ExperimentLab() {
   useEffect(() => {
     setResultStale(
       !!result &&
-      !!activeVersion &&
-      JSON.stringify({
-        p: spec.parameters.initial_probability,
-        n: spec.parameters.attempts,
-        seed: spec.parameters.seed,
-      }) !==
-        JSON.stringify({
-          p: result.parameters.initial_probability,
-          n: result.parameters.attempts,
-          seed: result.parameters.seed,
-        }),
+      !!activeVersion && JSON.stringify(spec) !== frozen.current,
     );
   }, [spec, result, activeVersion]);
 
   // ── actions ──
-
-  const handleParse = async () => {
-    if (!nlText.trim()) return;
-    setLoading(true);
-    setMessage("");
-    try {
-      const outcome = await parseExperimentText(nlText, useLlm, result ? null : spec);
-      setParseOutcome(outcome);
-      if (outcome.spec) setSpec(outcome.spec);
-      if (outcome.action === "SUPPORTED" || outcome.action === "UPDATE_EXISTING_SPEC") {
-        setMessage(
-          outcome.mode === "REAL_LLM"
-            ? "已由真实模型生成实验草稿（未经后端校验前不会执行）"
-            : "已生成实验草稿（确定性适配器）",
-        );
-      }
-    } catch (e) {
-      setMessage(`解析失败：${e}`);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const confirmDraft = async () => {
     setLoading(true);
@@ -354,7 +327,6 @@ export default function ExperimentLab() {
           setMessage(`已保存新版本 V${version.version_number}`);
         }
       }
-      setParseOutcome(null);
     } catch (e) {
       setMessage(`保存失败：${e}`);
     } finally {
@@ -392,7 +364,12 @@ export default function ExperimentLab() {
     return true;
   };
 
-  const handleRun = async (idempotencyKey?: string) => {
+  const handleRun = async (idempotencyKey?: string, queued = false) => {
+    const epoch = view.current;
+    if (activeVersion && JSON.stringify(spec) !== frozen.current) {
+      setMessage("参数已修改，请先保存为新版本");
+      return;
+    }
     if (!activeVersion) {
       setMessage("请先保存实验（创建版本）");
       return;
@@ -402,7 +379,36 @@ export default function ExperimentLab() {
     try {
       const ok = await ensurePredictionGate(spec.strategies.map((s) => s.id));
       if (!ok) return;
+      if (epoch !== view.current) return;
+      if (queued) {
+        const response = await apiFetch(apiUrl(`/api/experiment-versions/${activeVersion.id}/queue`), {
+          method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({idempotency_key:crypto.randomUUID()})
+        });
+        if (!response.ok) throw new Error("任务未入队，请检查预测和队列容量");
+        const {run_id} = await response.json();
+        for (let i=0;i<600;i++) {
+          const status = await apiFetch(apiUrl(`/api/experiment-runs/${run_id}`));
+          if (!status.ok) throw new Error("无法读取任务进度");
+          const run = await status.json();
+          if (epoch !== view.current) return;
+          if (run.status==="SUCCEEDED") {
+            await selectVersion(activeVersion.id);
+            setMessage("后台计算已完成");
+            return;
+          }
+          if (!["QUEUED","RUNNING","CANCEL_REQUESTED"].includes(run.status)) {
+            setMessage("后台任务状态 · "+run.status);
+            return;
+          }
+          setJob({id:run_id,status:run.status,done:run.completed_units,total:run.total_units});
+          await new Promise(resolve=>setTimeout(resolve,500));
+        }
+        setMessage("已停止轮询，可重新加载版本查看任务");
+        return;
+      }
       const outcome: RunOutcome = await executeRun(activeVersion.id, idempotencyKey);
+      if (epoch !== view.current) return;
       if (outcome.result) {
         setResult(outcome.result);
         setResultDigest(outcome.result_digest);
@@ -428,6 +434,7 @@ export default function ExperimentLab() {
     } catch (e) {
       setMessage(`运行失败：${e}`);
     } finally {
+      setJob(null);
       setLoading(false);
     }
   };
@@ -591,6 +598,11 @@ export default function ExperimentLab() {
 
         {/* 中栏：问题 / 预测 / 图表 / 认知反馈 */}
         <main className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto pr-1">
+          <DraftPanel key={activeVersion?.id ?? "new"} version={activeVersion?.id} onConfirm={async (id) => {
+            setExperimentId(id);
+            await refreshLists();
+            await loadExperiment(id);
+          }} />
           {/* 原始问题与假设 */}
           <section className="rounded-lg border p-4">
             <div className="mb-1 text-sm font-medium">原始问题</div>
@@ -694,7 +706,7 @@ export default function ExperimentLab() {
             <>
               {resultStale && (
                 <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs">
-                  参数已修改，下方结果为历史版本数据。点击「运行实验」重新计算。
+                  参数已修改，下方结果为历史版本数据。请先保存为新版本，再运行实验。
                 </div>
               )}
               {/* 理论值 / 模拟值 */}
@@ -806,58 +818,12 @@ export default function ExperimentLab() {
                 <p className="text-xs text-amber-700 dark:text-amber-400">{MODEL_DISCLAIMER}</p>
                 <div className="mt-2 rounded bg-[var(--muted)] px-3 py-2 text-xs">
                   <div className="font-medium">可能的认知偏差（候选建议，需自行确认）：</div>
-                  <div>原始直觉「尝试100次应该接近必然成功」在独立固定概率假设下并不成立：
-                  63.4% 意味着约每三次这样的尝试就有一次全军覆没。
-                  混淆「期望成功次数（=1）」与「至少成功一次的概率」是常见来源。</div>
+                  <div>比较预测与模拟结果时，请区分「期望成功次数」与「至少成功一次的概率」。学习增量是模型假设，不能据此推断现实中的因果关系。</div>
                 </div>
               </section>
             </>
           )}
 
-          {/* 继续提出实验想法 */}
-          <section className="rounded-lg border p-4">
-            <div className="mb-2 text-sm font-medium">继续提出实验想法</div>
-            <textarea
-              className="min-h-16 w-full rounded border bg-transparent px-2 py-1 text-sm"
-              placeholder="例如：如果每次失败之后成功率增加0.1个百分点呢？/ 把尝试次数调整成500次"
-              value={nlText}
-              onChange={(e) => setNlText(e.target.value)}
-            />
-            <div className="mt-2 flex items-center gap-3">
-              <label className="flex items-center gap-1 text-xs">
-                <input type="checkbox" checked={useLlm} onChange={(e) => setUseLlm(e.target.checked)} />
-                使用真实 LLM 解析
-              </label>
-              <button
-                className="rounded border px-3 py-1.5 text-xs hover:bg-[var(--muted)]"
-                onClick={handleParse}
-                disabled={loading || !nlText.trim()}
-              >
-                解析为实验草稿
-              </button>
-              {parseOutcome && (
-                <span
-                  className={`text-xs ${
-                    parseOutcome.action === "SUPPORTED" ||
-                    parseOutcome.action === "UPDATE_EXISTING_SPEC"
-                      ? "text-emerald-600"
-                      : "text-amber-600"
-                  }`}
-                >
-                  {parseOutcome.action}（{parseOutcome.mode}）
-                  {parseOutcome.reason ? ` · ${parseOutcome.reason}` : ""}
-                </span>
-              )}
-              {parseOutcome?.spec && (
-                <button
-                  className="rounded border px-3 py-1.5 text-xs hover:bg-[var(--muted)]"
-                  onClick={confirmDraft}
-                >
-                  {experimentId ? "保存为新版本" : "确认创建实验"}
-                </button>
-              )}
-            </div>
-          </section>
         </main>
 
         {/* 右栏：参数与执行 */}
@@ -938,6 +904,14 @@ export default function ExperimentLab() {
               </label>
             </div>
             <div className="mt-3 flex flex-col gap-2">
+              {activeVersion && <button className="rounded border p-2 text-xs" disabled={loading} onClick={()=>handleRun(undefined,true)}>后台运行（需启动 Worker）</button>}
+              {job && <div className="text-xs">{job.status} · {job.done}/{job.total}
+                <progress value={job.done} max={job.total} />
+                <button disabled={job.status==="CANCEL_REQUESTED"} onClick={async()=>{
+                  const res=await apiFetch(apiUrl(`/api/experiment-runs/${job.id}/cancel`),{method:"POST"});
+                  if(!res.ok) setMessage("取消请求失败");
+                }}>取消运行</button>
+              </div>}
               {activeVersion ? (
                 <button
                   className="flex items-center justify-center gap-1 rounded bg-[var(--primary)] px-3 py-1.5 text-xs text-white hover:opacity-90"
