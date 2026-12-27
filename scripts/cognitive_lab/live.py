@@ -21,14 +21,22 @@ HASH = "15246a1a9f140c5c4487552a033968605ade72dd5e58f99c2111b708a3f6f2be"
 MODEL = "deepseek-v4.1-flash-economy"
 ENDPOINT = "https://ark.cn-beijing.volces.com/api/coding"
 RISK = (7, 9, 10, 15, 21, 27, 28, 36, 43, 52, 60, 69)
-LIMITS = (120, 240000, 60000)
+# R1 authorization (2026-12-28): 600 requests, 1M input tokens, 360k output tokens
+# across preflight, both formal architectures and stability repeats. Concurrency 1,
+# zero retries, single provider batch per ledger. No per-request cost metering
+# available from this endpoint, so monetary cost stays UNKNOWN and is never zeroed.
+LIMITS = (600, 1000000, 360000)
+CHALLENGE = Path("tests/experiments/evaluation/challenge.json")
+CHALLENGE_HASH = "4d9f2b463daee9f3661693f4c0bb75716eb388ca4d313133ff93abe9d52a1fba"
+DATASETS = {"legacy": (DATA, HASH), "challenge": (CHALLENGE, CHALLENGE_HASH)}
 
 
 class SerialClient:
-    def __init__(self, http, key, ledger):
+    def __init__(self, http, key, ledger, limits=LIMITS):
         self.http = http
         self.key = key
         self.ledger = ledger
+        self.limits = limits
         self.count = self.inputs = self.outputs = 0
         self.error = None
         self.call = None
@@ -50,9 +58,9 @@ class SerialClient:
         if (
             self.error
             or self.call
-            or self.count >= LIMITS[0]
-            or self.inputs + reserve > LIMITS[1]
-            or self.outputs + 512 > LIMITS[2]
+            or self.count >= self.limits[0]
+            or self.inputs + reserve > self.limits[1]
+            or self.outputs + 512 > self.limits[2]
         ):
             self.error = "budget_or_duplicate"
             raise ValueError(self.error)
@@ -110,8 +118,9 @@ class SerialClient:
             raise
 
 
-async def run(folder, prior_log=None):
-    if hashlib.sha256(DATA.read_bytes()).hexdigest() != HASH:
+async def run(folder, prior_log=None, limits=LIMITS, dataset="legacy"):
+    rows_source, frozen_hash = DATASETS[dataset]
+    if hashlib.sha256(rows_source.read_bytes()).hexdigest() != frozen_hash:
         raise ValueError("dataset changed")
     config = get_llm_config()
     if config.model != MODEL or config.base_url.rstrip("/") != ENDPOINT or not config.api_key:
@@ -126,10 +135,10 @@ async def run(folder, prior_log=None):
             follow_redirects=False,
             trust_env=False,
         ) as http:
-            client = SerialClient(http, config.api_key, ledger)
+            client = SerialClient(http, config.api_key, ledger, limits=limits)
             if prior_log:
                 records = [json.loads(line) for line in prior_log.read_text().splitlines()]
-                if records[0]["dataset"] != HASH:
+                if records[0]["dataset"] != frozen_hash:
                     raise ValueError("dataset mismatch")
                 for entry in records:
                     if "sent" in entry:
@@ -143,25 +152,34 @@ async def run(folder, prior_log=None):
                         client.previous[tuple(entry["case"])] = entry
             client.log(
                 dict(
-                    dataset=HASH,
+                    dataset=frozen_hash,
+                    dataset_name=dataset,
+                    architecture="a",
                     protocol="anthropic",
                     prior_reservation=[client.count, client.inputs, client.outputs],
                     prompt=hashlib.sha256(_SYSTEM_PROMPT.encode()).hexdigest(),
                     model=MODEL,
-                    limits=LIMITS,
+                    limits=list(limits),
                     commit=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
                 )
             )
             pipeline = UnderstandingPipeline(manager, client=client)
             cache = {}
             for rep in range(1, 4):
-                for row in json.loads(DATA.read_bytes()):
+                for row in json.loads(rows_source.read_bytes()):
                     if rep > 1 and row["id"] not in RISK:
                         continue
                     session = f"{rep}-{row['id']}"
                     turns = row["turns"]
                     prior = None
                     for i, text in enumerate(turns):
+                        if text == "CONFIRM":
+                            # Confirm the live draft into an immutable version,
+                            # mirroring the user pressing the confirm button.
+                            current = manager.latest_session_draft(session)
+                            if current:
+                                manager.confirm(current["draft_id"], session, current["revision"])
+                            continue
                         prefix = tuple(turns[: i + 1])
                         final = i == len(turns) - 1
                         if not final and prefix in cache:
@@ -224,6 +242,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--authorized-output", type=Path, required=True)
     parser.add_argument("--prior-log", type=Path)
+    parser.add_argument("--limit", type=int, nargs=3, metavar=("REQUESTS", "IN", "OUT"))
+    parser.add_argument("--dataset", choices=("legacy", "challenge"), default="legacy")
     args = parser.parse_args()
     os.umask(0o077)
-    asyncio.run(run(args.authorized_output, args.prior_log))
+    asyncio.run(
+        run(
+            args.authorized_output,
+            args.prior_log,
+            limits=tuple(args.limit) if args.limit else LIMITS,
+            dataset=args.dataset,
+        )
+    )

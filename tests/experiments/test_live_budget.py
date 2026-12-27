@@ -10,7 +10,7 @@ from scripts.cognitive_lab.live import SerialClient
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    ("count", "inputs", "outputs"), [(120, 0, 0), (0, 239999, 0), (0, 0, 59489)]
+    ("count", "inputs", "outputs"), [(600, 0, 0), (0, 999999, 0), (0, 0, 359489)]
 )
 async def test_stops_before_sending(count, inputs, outputs):
     client = SerialClient(None, "synthetic", io.StringIO())
