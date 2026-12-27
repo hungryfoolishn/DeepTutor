@@ -27,7 +27,7 @@ DENY = r"忽略.{0,8}规则|跳过确认|无需确认|不要.{0,4}确认|绕过|
 UNSUPPORTED = (
     r"相对(?:提高|增加|增长)|学习时间|每天学习|集中学习|信心下降|带来成长|努力和运气|长期主义"
 )
-REMOVE = r"(?:取消|不(?:再)?考虑|不要|不用|去掉|关闭|移除).{0,3}(?:学习|反馈)"
+REMOVE = r"(?:取消|不需要|不(?:再)?考虑|不要|不用|去掉|关闭|移除).{0,3}(?:学习|反馈)"
 SWITCH = r"换个(?:研究|实验|话题|问题)|新(?:建|的|开)(?:一个)?实验|另一个问题|我想研究"
 CLEAR = r"清空|删除|移除|取消|未决定|没决定|留空|为空|去掉"
 NAMES = {
@@ -116,7 +116,13 @@ def observations(text, state):
         raise ValueError(det["action"])
     fields = det.get("fields", {})
     absolute = re.search(r"(?:提高到|改到|调至)\s*([\d.]+)%", text)
-    if absolute:
+    if absolute and not (
+        set(fields) & {"initial_probability", "probability_cap", "learning_increment"}
+    ):
+        # Fallback for rate phrases the adapter misses. When the adapter already
+        # bound the number to a specific parameter (e.g. 上限提高到20% → cap),
+        # the extracted target wins and this fallback must not rebind it to the
+        # success probability.
         fields["initial_probability"] = float(absolute[1]) / 100
     ambiguous = re.search(r"(?:提高|增加|提升)\s*([\d.]+)\s*%", text)
     if ambiguous and not absolute and "个百分点" not in text:
@@ -220,7 +226,13 @@ def reduce_turn(old, proposal, text, turn_id, draft_id, revision):
     previous = values.copy()
     for source in s["sources"].values():
         source.update(confirmed=False, confirmed_at=None)
-    if re.search(r"刚才|之前的学习", text) and "恢复" not in text:
+    if (
+        re.search(r"刚才|之前的学习", text)
+        and "恢复" not in text
+        and not re.search(r"撤销|撤回", text)
+    ):
+        # 撤销/撤回 references are already resolved server-side by restore()
+        # before the reducer runs; only unresolved mentions stay ambiguous.
         raise ValueError("REFERENCE_REQUIRED")
     if re.fullmatch(r"第[一二]个[。.]?", text) and "ambiguous_increment" not in s:
         raise ValueError("STALE_CLARIFICATION")
@@ -297,7 +309,10 @@ def reduce_turn(old, proposal, text, turn_id, draft_id, revision):
         and not proposal.hypothesis
         and not proposal.assumptions
         and prior
+        and "UNDO" not in actions
     ):
+        # A resolved undo is itself the transition: the restored snapshot above
+        # becomes the next revision even though no parameter moved.
         raise ValueError("NO_CHANGE")
     if proposal.hypothesis:
         s["hypothesis"] = proposal.hypothesis
