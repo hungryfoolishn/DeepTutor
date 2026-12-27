@@ -180,6 +180,15 @@ async def run(folder, prior_log=None, limits=LIMITS, dataset="legacy", only=()):
                         if text == "CONFIRM":
                             # Confirm the live draft into an immutable version,
                             # mirroring the user pressing the confirm button.
+                            if prior and manager.latest_session_draft(session) is None:
+                                manager.create_draft(
+                                    session,
+                                    prior["spec"],
+                                    provenance=prior["provenance"],
+                                    pending_questions=prior["pending_questions"],
+                                    intent=prior["intent"],
+                                    status=DraftStatus(prior["status"]),
+                                )
                             current = manager.latest_session_draft(session)
                             if current:
                                 manager.confirm(current["draft_id"], session, current["revision"])

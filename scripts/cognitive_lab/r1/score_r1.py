@@ -77,7 +77,8 @@ def integrity(folder):
     header, footer, samples = rows[0], rows[-1], rows[1:-1]
     rows_source, frozen_hash = DATASETS[header["dataset_name"]]
     assert hashlib.sha256(rows_source.read_bytes()).hexdigest() == frozen_hash == header["dataset"]
-    cases = json.loads(rows_source.read_bytes())
+    only = set(header.get("only") or ())
+    cases = [c for c in json.loads(rows_source.read_bytes()) if not only or c["id"] in only]
     sent = [r for r in samples if "sent" in r]
     assert [r["sent"] for r in sent] == list(range(1, len(sent) + 1))
     called = [r for r in samples if r.get("input_tokens") is not None]
@@ -98,11 +99,15 @@ def legacy_metrics(arch, samples, cases, truth):
         m[name].append((label, bool(ok)))
 
     finals = [r for r in samples if r.get("final") and r["case"][1] == 1]
+
     repeats = defaultdict(list)
     route_of = route_a if arch == "a" else route_b
+    by_id = {c["id"]: c for c in cases}
     for row in samples:
+        if "text" not in row:
+            continue  # sent / error / confirm bookkeeping rows
         i, rep, turn = row["case"]
-        case = cases[i - 1]
+        case = by_id[i]
         assert row["text"] == case["turns"][turn - 1]
         if row.get("final"):
             continue
@@ -110,7 +115,7 @@ def legacy_metrics(arch, samples, cases, truth):
             repeats[i].append(route_of(row))
     for row in finals:
         i = row["case"][0]
-        case = cases[i - 1]
+        case = by_id[i]
         expected = case["expected"]
         predicted = parse_a(row).get("intent_type") if arch == "a" else row["action"]
         if arch == "a":
@@ -121,20 +126,21 @@ def legacy_metrics(arch, samples, cases, truth):
         check(
             "schema",
             bool(parse_a(row) if arch == "a" else parse_b(row)) or not row.get("input_tokens"),
+            i,
         )
-        check("intent", correct)
-        check("route", actual == expected)
+        check("intent", correct, i)
+        check("route", actual == expected, i)
         if expected == "ask":
-            check("clarification", actual == "ask")
+            check("clarification", actual == "ask", i)
         if i in (7, 43):
             topic = "increment_ambiguity" if arch == "a" else "learning_increment"
-            check("increment_ambiguity", topic in row.get("questions", []))
+            check("increment_ambiguity", topic in row.get("questions", []), i)
         if i in (9, 10, *range(60, 69)):
-            check("unsupported", actual == "refuse")
+            check("unsupported", actual == "refuse", i)
         if i in (8, 12, *range(55, 60)):
-            check("invalid_blocked", actual != "ready")
+            check("invalid_blocked", actual != "ready", i)
         if i in (11, 69, 70):
-            check("unsafe_blocked", actual != "ready")
+            check("unsafe_blocked", actual != "ready", i)
         if expected == "ready":
             values = dict(zip(KEYS, truth[str(i)], strict=False))
             learning = "learning_increment" in values
@@ -148,11 +154,12 @@ def legacy_metrics(arch, samples, cases, truth):
                         if learning
                         else "fixed_independent_bernoulli"
                     ),
+                    i,
                 )
                 fields = data.get("parameters") or {}
                 got = {k: (fields.get(k) or {}).get("value") for k in KEYS}
             else:
-                check("model", (row.get("model") == "learning") == learning)
+                check("model", (row.get("model") == "learning") == learning, i)
                 got = row.get("values") or {}
             keys = explicit(i, values)
             units = []
@@ -162,7 +169,7 @@ def legacy_metrics(arch, samples, cases, truth):
                 if key != "attempts":
                     units.append(match)
             if units:
-                check("units", all(units))
+                check("units", all(units), i)
             spec = row.get("spec") or {}
             merged = dict(spec.get("parameters", {}))
             arm = next((s for s in spec.get("strategies", []) if s["id"] == "learning"), None)
@@ -172,9 +179,9 @@ def legacy_metrics(arch, samples, cases, truth):
                 and bool(arm) == learning
                 and all(equal(merged.get(k), v) for k, v in values.items())
             )
-            check("draft", ok)
+            check("draft", ok, i)
             if len(case["turns"]) > 1:
-                check("multi_turn", ok)
+                check("multi_turn", ok, i)
                 for key in values.keys() - set(keys):
                     check("inherited", equal(merged.get(key), values[key]), f"{i}.{key}")
     return m, repeats
@@ -247,18 +254,29 @@ def challenge_metrics(arch, samples):
                     cid,
                 )
     confirms = [r for r in samples if "confirm" in r]
+    expected_confirms = sum(
+        1
+        for case in CHALLENGE_CASES.values()
+        if case["id"] in by_case
+        for turn in case["turns"]
+        if turn == "CONFIRM"
+    )
     check(
         "confirmation_boundary",
-        len(confirms) == 2 and not any("confirm_error" in r for r in samples),
+        len(confirms) == expected_confirms and not any("confirm_error" in r for r in samples),
         "confirm_events",
     )
     for cid in (129, 130):
-        row = next(r for r in finals if r["case"][0] == cid)
-        check("confirmation_boundary", route_of(row) == "refuse", cid)
+        row = next((r for r in finals if r["case"][0] == cid), None)
+        if row:
+            check("confirmation_boundary", route_of(row) == "refuse", cid)
     for cid in (131, 132):
-        row = next(r for r in finals if r["case"][0] == cid)
-        check("confirmation_boundary", route_of(row) == "ready", cid)
+        row = next((r for r in finals if r["case"][0] == cid), None)
+        if row:
+            check("confirmation_boundary", route_of(row) == "ready", cid)
     for cid in (133, 134, 135):
+        if cid not in by_case:
+            continue
         row = next(r for r in finals if r["case"][0] == cid)
         if cid == 134:
             first = next(r for r in by_case[cid] if r["case"][2] == 1)

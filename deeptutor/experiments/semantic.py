@@ -91,9 +91,9 @@ class Proposal(Contract):
 
 
 PROMPT = """你只提出本轮实验变更。返回单个 JSON 对象，禁止附加字段、授权、执行或计算结果。
-goal 为 edit/new/unsupported/chat/request。model 只在明确指定或切换时给 fixed 或 learning。
+goal 为 edit/new/unsupported/chat/request。描述或修改实验条件（含具体参数）时必须用 edit 或 new，并给出对应 edits；只有与实验条件无关的闲聊或纯解释请求才用 chat 或 request，且此时不得臆造 edits。model 只在明确指定或切换时给 fixed 或 learning。
 edits 是本轮显式变化数组，每项仅含 op、parameter、value。op 为 SET/UNSET/UNKNOWN/PROPOSE。缺失不填，删除才用 UNSET，UNSET 和 UNKNOWN 不给 value。parameter 仅 initial_probability、attempts、learning_increment、probability_cap。概率和百分点换为小数，次数为整数。不得填默认值或复述旧参数。含混增量需澄清，相对增长不支持。
-actions 为本轮全部动作字符串数组，可选 RUN、COMPARE、EXPLAIN、EXPORT、FORK、REVIEW、REFERENCE、UNDO。否定动作不填。可选 assumptions 字符串数组和 hypothesis 字符串均仅为建议。只支持固定独立伯努利及失败后百分点线性增长，现实因果、关联、成本、期望次数不支持。"""
+actions 为本轮全部动作字符串数组，可选 RUN、COMPARE、EXPLAIN、EXPORT、FORK、REVIEW、REFERENCE、UNDO。否定动作不填。可选 assumptions 为字符串数组。可选 hypothesis 仅描述机制假设（如"增加尝试次数时成功概率不会下降"），禁止包含任何计算过程、公式求值或数值结论。只支持固定独立伯努利及失败后百分点线性增长，现实因果、关联、成本、期望次数不支持。"""
 
 
 def prompt(text, state):
@@ -268,7 +268,11 @@ def reduce_turn(old, proposal, text, turn_id, draft_id, revision):
     for change in proposal.edits:
         k = change.parameter
         if removal and k in EXTRA:
-            raise ValueError("CONFLICT")
+            # Text-triggered package removal is server-owned: an agreeing UNSET
+            # is redundant, a SET contradicts the removal.
+            if change.op != "UNSET":
+                raise ValueError("CONFLICT")
+            continue
         if change.op == "UNSET":
             if not re.search(CLEAR, text) or not re.search(NAMES[k], text) or k in evidence:
                 raise ValueError("UNSUPPORTED_REMOVAL")
@@ -315,7 +319,13 @@ def reduce_turn(old, proposal, text, turn_id, draft_id, revision):
         # becomes the next revision even though no parameter moved.
         raise ValueError("NO_CHANGE")
     if proposal.hypothesis:
-        s["hypothesis"] = proposal.hypothesis
+        # A hypothesis may only quote numbers the user stated. Computed
+        # percentages or formulas would leak results before the prediction step;
+        # the raw proposal stays in the journal event for audit either way.
+        quoted = set(re.findall(r"\d+(?:\.\d+)?%|[=^]", text))
+        claimed = set(re.findall(r"\d+(?:\.\d+)?%|[=^]", proposal.hypothesis))
+        if claimed <= quoted:
+            s["hypothesis"] = proposal.hypothesis
     if proposal.assumptions:
         s["proposed_assumptions"] = proposal.assumptions
     if (
